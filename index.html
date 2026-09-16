@@ -20,695 +20,989 @@
     --cream-text:#F3E7CE;
     --cream-text-muted:#A9C0B7;
   }
+  :root:not([data-theme="light"]){ color-scheme:dark; }
   *{ box-sizing:border-box; }
   html{ scroll-behavior:smooth; }
   body{
     margin:0;
-    background:
+    background-color:#102b27;
+    background-image:
       radial-gradient(circle at top left, rgba(217,164,65,0.15), transparent 26%),
       radial-gradient(circle at 85% 15%, rgba(181,72,42,0.18), transparent 24%),
       linear-gradient(180deg, #102b27 0%, #153833 42%, #102b27 100%);
     color:var(--cream-text);
-    font-family:'Work Sans', sans-serif;
+    font-family:'Work Sans', system-ui, sans-serif;
     line-height:1.6;
     overflow-x:hidden;
   }
-  body::before,
-  body::after{
-    content:'';
-    position:fixed;
-    inset:auto;
-    width:420px;
-    height:420px;
-    border-radius:50%;
-    filter:blur(18px);
-    pointer-events:none;
-    opacity:0.32;
-    z-index:0;
-    animation:drift 16s ease-in-out infinite;
-  }
-  body::before{
-    top:-120px;
-    left:-120px;
-    background:radial-gradient(circle, rgba(217,164,65,0.36), transparent 62%);
-  }
-  body::after{
-    right:-140px;
-    bottom:12%;
-    background:radial-gradient(circle, rgba(181,72,42,0.3), transparent 64%);
-    animation-delay:-6s;
-  }
-  h1,h2,h3{ font-family:'Fraunces', serif; margin:0; font-weight:500; }
-  .hand{ font-family:'Caveat', cursive; }
-  .mono{ font-family:'Space Mono', monospace; }
-  .wrap{ max-width:860px; margin:0 auto; padding:0 24px; position:relative; z-index:1; }
-  section{ padding:84px 0; position:relative; opacity:0; transform:translateY(24px); transition:opacity .7s ease, transform .7s ease; }
-  section.in-view{ opacity:1; transform:translateY(0); }
-  button{ font-family:inherit; cursor:pointer; }
+  h1,h2,h3{ font-family:'Fraunces', Georgia, serif; margin:0; font-weight:500; }
+  .hand{ font-family:'Caveat', 'Bradley Hand', cursive; }
+  .mono{ font-family:'Space Mono', ui-monospace, monospace; }
+  .wrap{ max-width:880px; margin:0 auto; padding:0 24px; position:relative; z-index:1; }
+  section{ padding:84px 0; position:relative; }
+  button{ font-family:inherit; cursor:pointer; color:inherit; }
   a{ color:inherit; }
+  :focus-visible{ outline:3px solid var(--gold); outline-offset:4px; }
+  img,svg{ max-width:100%; }
 
-  .progress-pill{
-    position:fixed; top:18px; left:50%; transform:translateX(-50%); z-index:20;
-    display:flex; align-items:center; gap:10px; padding:10px 16px; border-radius:999px;
-    background:rgba(16,43,39,0.72); border:1px solid rgba(243,231,206,0.16);
-    backdrop-filter:blur(14px); box-shadow:0 16px 36px rgba(0,0,0,0.22);
-    color:var(--paper-soft); font-size:12px; letter-spacing:0.04em;
+  /* ---------------- HUD ---------------- */
+  .hud{
+    position:fixed; top:14px; left:50%; transform:translateX(-50%); z-index:30;
+    display:flex; align-items:center; gap:12px; padding:8px 10px 8px 16px; border-radius:999px;
+    background:rgba(16,43,39,0.88); border:1px solid rgba(243,231,206,0.18);
+    backdrop-filter:blur(14px); box-shadow:0 16px 36px rgba(0,0,0,0.3);
+    color:var(--paper-soft); font-size:12.5px;
   }
-  .progress-preview{
-    padding:4px 8px; border-radius:999px; background:rgba(217,164,65,0.16); color:var(--gold);
+  .hud-bar{ width:86px; height:6px; border-radius:999px; background:rgba(243,231,206,0.18); overflow:hidden; }
+  .hud-bar span{ display:block; height:100%; width:0%; background:linear-gradient(90deg,var(--gold),var(--rust)); transition:width .5s ease; }
+  .hud-btn{
+    border:none; border-radius:999px; padding:7px 13px; font-size:12.5px; font-weight:600;
+    background:var(--gold); color:var(--teal); min-height:34px;
   }
-  .confetti-layer{ position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:25; }
-  .confetti-piece{
-    position:absolute; top:-24px; width:10px; height:18px; border-radius:999px; opacity:0.9;
-    animation:fall 1400ms ease-in forwards;
+  .hud-btn:hover{ background:#f0bc56; }
+
+  .toast{
+    position:fixed; left:50%; top:66px; transform:translate(-50%,-14px); z-index:40;
+    background:var(--paper-soft); color:var(--ink); padding:12px 18px; border-radius:16px;
+    border-left:4px solid var(--rust); box-shadow:0 18px 40px rgba(0,0,0,0.3);
+    opacity:0; pointer-events:none; transition:opacity .3s ease, transform .3s ease; max-width:min(92vw,340px);
   }
-  @keyframes fall{
-    to{ transform:translate3d(var(--x, 0), 105vh, 0) rotate(var(--r, 320deg)); opacity:0; }
+  .toast.show{ opacity:1; transform:translate(-50%,0); }
+  .toast b{ display:block; font-family:'Fraunces',serif; font-size:15px; }
+  .toast small{ color:var(--ink-soft); font-size:12.5px; }
+
+  .confetti-layer{ position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:35; }
+  .confetti-piece{ position:absolute; top:-24px; width:10px; height:18px; border-radius:999px; animation:fall 1500ms ease-in forwards; }
+  @keyframes fall{ to{ transform:translate3d(var(--x,0), 106vh, 0) rotate(var(--r,320deg)); opacity:0; } }
+
+  /* ---------------- PASSPORT ---------------- */
+  .sheet{
+    position:fixed; inset:0; z-index:45; display:none; align-items:center; justify-content:center;
+    background:rgba(10,26,24,0.72); padding:20px; backdrop-filter:blur(4px);
   }
-  @keyframes drift{
-    0%,100%{ transform:translateY(0) scale(1); }
-    50%{ transform:translateY(24px) scale(1.08); }
+  .sheet.open{ display:flex; }
+  .passport{
+    background:linear-gradient(180deg,#f6ead1,#efe0bc); color:var(--ink); border-radius:26px;
+    width:min(460px,100%); max-height:88vh; overflow:auto; padding:28px 26px 22px;
+    box-shadow:0 30px 60px rgba(0,0,0,0.4);
+  }
+  .passport h3{ font-size:22px; }
+  .passport .sub{ color:var(--ink-soft); font-size:14px; margin:4px 0 18px; }
+  .stamp-grid{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  @media (max-width:420px){ .stamp-grid{ grid-template-columns:1fr; } }
+  .stamp{
+    border:2px dashed rgba(34,48,43,0.28); border-radius:16px; padding:12px 12px 10px; text-align:center;
+    background:rgba(255,255,255,0.4);
+  }
+  .stamp.earned{ border:2px solid var(--rust); background:rgba(181,72,42,0.08); transform:rotate(-1.5deg); }
+  .stamp .ico{ font-size:22px; filter:grayscale(1); opacity:0.35; }
+  .stamp.earned .ico{ filter:none; opacity:1; }
+  .stamp .nm{ font-family:'Fraunces',serif; font-size:14px; margin-top:4px; }
+  .stamp .ds{ font-size:11.5px; color:var(--ink-soft); line-height:1.35; }
+  .passport-foot{ display:flex; justify-content:space-between; align-items:center; gap:12px; margin-top:18px; }
+  .link-btn{ background:none; border:none; font-size:12.5px; color:var(--ink-soft); text-decoration:underline; padding:8px 0; }
+  .solid-btn{
+    border:none; border-radius:999px; padding:0 20px; min-height:44px; font-weight:600;
+    background:var(--teal); color:var(--paper-soft);
   }
 
   /* ---------------- HERO ---------------- */
   .hero{
-    min-height:88vh; display:flex; flex-direction:column;
-    align-items:center; justify-content:center; text-align:center;
-    padding:96px 24px 64px;
-    position:relative;
+    min-height:92vh; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center; padding:110px 24px 60px; position:relative;
   }
   .hero::before{
-    content:''; position:absolute; width:min(78vw, 620px); height:min(78vw, 620px);
-    border-radius:50%; background:radial-gradient(circle, rgba(243,231,206,0.08), transparent 62%);
-    z-index:0; box-shadow:0 0 0 1px rgba(243,231,206,0.04) inset;
+    content:''; position:absolute; width:min(78vw,620px); height:min(78vw,620px); border-radius:50%;
+    background:radial-gradient(circle, rgba(243,231,206,0.08), transparent 62%);
   }
   .hero > *{ position:relative; z-index:1; }
-  .ticket-code{
-    font-family:'Space Mono',monospace; font-size:12.5px; letter-spacing:0.08em;
-    color:var(--gold); margin-bottom:22px;
+  .ticket-code{ font-family:'Space Mono',monospace; font-size:12.5px; letter-spacing:0.08em; color:var(--gold); margin-bottom:20px; }
+  .hero h1{ font-size:clamp(36px,6.5vw,58px); max-width:640px; color:var(--paper-soft); }
+  .hero p{ font-size:17px; color:var(--cream-text-muted); max-width:470px; margin:18px auto 0; }
+  .hero-actions{ display:flex; gap:14px; flex-wrap:wrap; justify-content:center; margin-top:26px; }
+  .hero-btn,.ghost-link{
+    min-height:48px; display:inline-flex; align-items:center; justify-content:center; padding:0 20px;
+    border-radius:999px; text-decoration:none; transition:transform .2s ease, background .2s ease;
   }
-  .hero h1{ font-size:clamp(36px, 6.5vw, 58px); max-width:640px; color:var(--paper-soft); }
-  .hero p{ font-size:17px; color:var(--cream-text-muted); max-width:460px; margin:18px auto 0; }
-  .hero-actions{ display:flex; gap:14px; flex-wrap:wrap; justify-content:center; margin-top:28px; }
-  .hero-btn,
-  .ghost-link{
-    min-height:48px; display:inline-flex; align-items:center; justify-content:center;
-    padding:0 18px; border-radius:999px; text-decoration:none; transition:transform .2s ease, background .2s ease, border-color .2s ease;
-  }
-  .hero-btn{
-    border:none; background:linear-gradient(135deg, var(--gold), #f0bc56); color:var(--teal); font-weight:600;
-    box-shadow:0 14px 28px rgba(217,164,65,0.28);
-  }
-  .hero-btn:disabled{
-    opacity:0.55;
-    cursor:not-allowed;
-    transform:none;
-    box-shadow:none;
-  }
-  .hero-btn:hover, .ghost-link:hover{ transform:translateY(-2px); }
-  .ghost-link{
-    border:1px solid rgba(243,231,206,0.22); background:rgba(243,231,206,0.06); color:var(--paper-soft);
-  }
-  .perf-line{
-    width:100%; max-width:400px; height:1px; margin:34px auto 0;
-    background-image:repeating-linear-gradient(90deg, var(--cream-text-muted) 0 6px, transparent 6px 12px);
-    opacity:0.5;
-  }
+  .hero-btn{ border:none; background:linear-gradient(135deg,var(--gold),#f0bc56); color:var(--teal); font-weight:600; box-shadow:0 14px 28px rgba(217,164,65,0.28); }
+  .hero-btn:disabled{ opacity:0.5; cursor:not-allowed; box-shadow:none; }
+  .hero-btn:not(:disabled):hover,.ghost-link:hover{ transform:translateY(-2px); }
+  .ghost-link{ border:1px solid rgba(243,231,206,0.22); background:rgba(243,231,206,0.06); color:var(--paper-soft); font-size:14px; }
 
-  /* ---------------- CALENDAR ---------------- */
   .calendar-strip{ display:flex; gap:10px; margin-top:34px; flex-wrap:wrap; justify-content:center; }
   .cal-tile{
-    width:64px; height:76px; background:linear-gradient(180deg, var(--paper-soft), var(--paper)); border:1px dashed var(--ink-soft);
-    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
-    transition:transform .2s, border-color .2s, box-shadow .2s, background .2s; color:var(--ink);
-    border-radius:18px; box-shadow:0 8px 20px rgba(0,0,0,0.08);
+    width:66px; height:82px; background:linear-gradient(180deg,var(--paper-soft),var(--paper));
+    border:1px dashed var(--ink-soft); border-radius:18px; color:var(--ink);
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
+    transition:transform .2s, box-shadow .2s; box-shadow:0 8px 20px rgba(0,0,0,0.08); position:relative;
   }
-  .cal-tile .cal-date{ font-family:'Space Mono',monospace; font-size:14px; }
-  .cal-tile .cal-icon{ font-size:19px; }
-  .cal-tile .cal-status{ font-family:'Caveat',cursive; font-size:12.5px; color:var(--ink-soft); height:14px; }
-  .cal-tile.locked{ opacity:0.35; cursor:default; background:var(--teal-2); border-color:var(--cream-text-muted); }
+  .cal-date{ font-family:'Space Mono',monospace; font-size:14px; }
+  .cal-icon{ font-size:19px; }
+  .cal-status{ font-family:'Caveat',cursive; font-size:13px; color:var(--ink-soft); height:15px; }
+  .cal-tile.locked{ opacity:0.4; cursor:default; background:var(--teal-2); border-color:var(--cream-text-muted); color:var(--cream-text-muted); }
   .cal-tile.locked .cal-status{ color:var(--cream-text-muted); }
   .cal-tile.unlocked{ border:1px solid var(--rust); cursor:pointer; }
-  .cal-tile.unlocked:hover{ transform:translateY(-3px); box-shadow:0 14px 24px rgba(0,0,0,0.14); }
-  .cal-tile.is-today{ box-shadow:0 0 0 2px var(--gold), 0 16px 30px rgba(217,164,65,0.18); }
-  .cal-tile.is-active{ background:linear-gradient(180deg, #fff7ea, #f1ddba); border-color:var(--rust); }
+  .cal-tile.unlocked:hover{ transform:translateY(-3px); box-shadow:0 14px 24px rgba(0,0,0,0.16); }
+  .cal-tile.is-today{ box-shadow:0 0 0 2px var(--gold),0 16px 30px rgba(217,164,65,0.2); }
+  .cal-tile.cleared::after{
+    content:'✓'; position:absolute; top:-7px; right:-7px; width:22px; height:22px; border-radius:50%;
+    background:var(--rust); color:var(--paper-soft); font-size:12px; display:flex; align-items:center; justify-content:center;
+  }
+  .perf-line{ width:100%; max-width:400px; height:1px; margin:34px auto 0; background-image:repeating-linear-gradient(90deg,var(--cream-text-muted) 0 6px,transparent 6px 12px); opacity:0.5; }
 
-  /* ---------------- SECTION CARD SHELL ---------------- */
+  /* ---------------- CARD SHELL ---------------- */
   .card-section{ display:flex; justify-content:center; }
   .ticket-card{
-    background:linear-gradient(180deg, #f6ead1 0%, #efe0bc 100%); color:var(--ink);
-    max-width:600px; width:100%; padding:40px 40px 36px;
-    box-shadow:0 18px 44px rgba(0,0,0,0.24); border-radius:30px; position:relative; overflow:hidden;
-    border:1px solid rgba(34,48,43,0.12); transition:transform .28s ease, box-shadow .28s ease;
+    background:linear-gradient(180deg,#f6ead1 0%,#efe0bc 100%); color:var(--ink);
+    max-width:640px; width:100%; margin:0 auto; padding:40px 40px 36px; border-radius:30px;
+    box-shadow:0 18px 44px rgba(0,0,0,0.24); border:1px solid rgba(34,48,43,0.12); position:relative;
   }
-  .ticket-card::before{
-    content:''; position:absolute; inset:0; background:linear-gradient(135deg, rgba(255,255,255,0.38), transparent 38%); pointer-events:none;
-  }
-  .ticket-card:hover{ transform:translateY(-4px); box-shadow:0 24px 52px rgba(0,0,0,0.26); }
   .ticket-card h2{ font-size:28px; margin-bottom:6px; }
-  .ticket-card .sub{ color:var(--ink-soft); font-size:15px; margin-bottom:8px; }
-
-  /* ---------------- DAY LOCK ---------------- */
+  .ticket-card .sub{ color:var(--ink-soft); font-size:15px; margin:0 0 8px; }
+  .day-badge{ font-family:'Space Mono',monospace; font-size:11px; color:var(--rust); margin-bottom:10px; }
   section.is-locked .day-gate{ display:none; }
   .day-locked{ display:none; }
   section.is-locked .day-locked{ display:flex; justify-content:center; }
   .lock-card{
     max-width:340px; width:100%; padding:34px 28px; text-align:center;
-    background:rgba(30,74,67,0.9); border:1px dashed var(--cream-text-muted); border-radius:24px; box-shadow:0 16px 32px rgba(0,0,0,0.16);
+    background:rgba(30,74,67,0.9); border:1px dashed var(--cream-text-muted); border-radius:24px;
   }
-  .lock-card .lock-icon{ font-size:24px; margin-bottom:10px; }
-  .lock-card p{ margin:0; color:var(--cream-text-muted); font-size:14.5px; }
+  .lock-card .lock-icon{ font-size:24px; }
+  .lock-card p{ margin:8px 0 0; color:var(--cream-text-muted); font-size:14.5px; }
+  .scorebar{
+    display:flex; gap:14px; flex-wrap:wrap; align-items:center; justify-content:center;
+    font-family:'Space Mono',monospace; font-size:12px; color:var(--ink-soft); margin-top:16px;
+  }
+  .scorebar b{ color:var(--rust); font-weight:700; }
 
-  /* ---------------- CAKE ---------------- */
+  /* ---------------- DAY 1: CANDLE RUSH ---------------- */
   .cake-section .ticket-card{ text-align:center; }
-  .cake-stage{ display:flex; flex-direction:column; align-items:center; margin-top:20px; }
-  .candles{ display:flex; gap:16px; margin-bottom:-6px; z-index:2; position:relative; }
-  .candle-btn{ background:none; border:none; padding:0; width:20px; display:flex; flex-direction:column; align-items:center; }
+  .cake-stage{ display:flex; flex-direction:column; align-items:center; margin-top:18px; }
+  .candles{ display:flex; gap:18px; margin-bottom:-6px; z-index:2; position:relative; }
+  .candle-btn{ background:none; border:none; padding:8px 6px 0; width:34px; display:flex; flex-direction:column; align-items:center; touch-action:manipulation; }
   .flame{
-    width:9px; height:15px; border-radius:50% 50% 50% 50% / 60% 60% 40% 40%;
-    background:radial-gradient(circle at 50% 30%, #FFE9A8, var(--gold) 55%, var(--rust) 100%);
-    margin-bottom:2px; transition:opacity .25s, transform .25s;
-    animation:flicker 1.6s ease-in-out infinite;
+    display:block; width:10px; height:16px; border-radius:50% 50% 50% 50% / 60% 60% 40% 40%;
+    background:radial-gradient(circle at 50% 30%,#FFE9A8,var(--gold) 55%,var(--rust) 100%);
+    margin-bottom:2px; transition:opacity .2s, transform .2s; animation:flicker 1.6s ease-in-out infinite;
   }
-  @keyframes flicker{ 0%,100%{ transform:scaleY(1) rotate(-1deg);} 50%{ transform:scaleY(1.08) rotate(2deg);} }
-  .candle-btn.out .flame{ opacity:0; transform:scale(0.4); animation:none; }
-  .candle-stick{ width:5px; height:30px; background:linear-gradient(var(--paper-soft), #DCC9A0); border:1px solid rgba(34,48,43,0.25); }
-  .cake-svg{ width:min(320px, 78vw); height:auto; }
-  .cake-hint{ font-size:13.5px; color:var(--ink-soft); margin-top:16px; }
-  .wish-reveal{
-    max-width:420px; margin:30px auto 0; padding:22px 26px;
-    background:var(--paper-soft); border-left:3px solid var(--rust);
-    opacity:0; transform:translateY(10px); transition:opacity .5s, transform .5s; text-align:left;
+  @keyframes flicker{ 0%,100%{ transform:scaleY(1) rotate(-1deg);} 50%{ transform:scaleY(1.1) rotate(2deg);} }
+  .candle-btn.out .flame{ opacity:0; transform:scale(0.3); animation:none; }
+  .candle-btn.relit .flame{ animation:pop .35s ease, flicker 1.6s ease-in-out infinite .35s; }
+  @keyframes pop{ from{ transform:scale(0.2);} to{ transform:scale(1);} }
+  .candle-stick{ display:block; width:6px; height:32px; background:linear-gradient(var(--paper-soft),#DCC9A0); border:1px solid rgba(34,48,43,0.25); }
+  .cake-svg{ width:min(320px,78vw); height:auto; }
+  .cake-hint{ font-size:14px; color:var(--ink-soft); margin-top:16px; min-height:22px; }
+  .reveal{
+    max-width:440px; margin:26px auto 0; padding:22px 26px; background:var(--paper-soft);
+    border-left:3px solid var(--rust); text-align:left; display:none;
   }
-  .wish-reveal.show{ opacity:1; transform:translateY(0); }
-  .wish-reveal p{ font-size:16px; margin:0; }
-  .wish-reveal .sign{ display:block; margin-top:10px; font-family:'Caveat', cursive; font-size:19px; color:var(--rust); }
+  .reveal.show{ display:block; animation:rise .5s ease; }
+  @keyframes rise{ from{ opacity:0; transform:translateY(12px);} to{ opacity:1; transform:none;} }
+  .reveal p{ font-size:16px; margin:0; }
+  .reveal .sign{ display:block; margin-top:10px; font-family:'Caveat',cursive; font-size:19px; color:var(--rust); }
 
-  /* ---------------- MENU (flip cards) ---------------- */
+  /* ---------------- DAY 2: MEMORY MATCH ---------------- */
   .menu-section .ticket-card{ max-width:780px; }
-  .menu-grid{
-    display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr));
-    gap:18px; margin-top:22px; align-items:stretch;
-  }
-  @media (max-width:560px){ .menu-grid{ grid-template-columns:1fr; } }
-  .flip-card{
-    perspective:1000px; height:170px; padding:0; border:none; background:none; width:100%;
-    text-align:inherit;
-  }
-  .flip-inner{ position:relative; width:100%; height:100%; transition:transform .6s; transform-style:preserve-3d; cursor:pointer; }
+  .match-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:20px; }
+  @media (max-width:620px){ .match-grid{ grid-template-columns:repeat(3,1fr); gap:9px; } }
+  .flip-card{ perspective:900px; padding:0; border:none; background:none; width:100%; height:112px; touch-action:manipulation; }
+  @media (min-width:621px){ .flip-card{ height:132px; } }
+  .flip-inner{ display:block; position:relative; width:100%; height:100%; transition:transform .5s; transform-style:preserve-3d; }
   .flip-card.flipped .flip-inner{ transform:rotateY(180deg); }
-  .flip-card:focus-visible .flip-face{
-    outline:3px solid rgba(217,164,65,0.7);
-    outline-offset:4px;
-  }
+  .flip-card.matched .flip-inner{ transform:rotateY(180deg); }
+  .flip-card.matched .flip-back{ background:linear-gradient(180deg,var(--rust),#8f3720); }
   .flip-face{
-    position:absolute; inset:0; backface-visibility:hidden;
-    border:1px solid rgba(34,48,43,0.18); background:linear-gradient(180deg, #fff7e9, var(--paper-soft));
-    display:flex; flex-direction:column; align-items:center; justify-content:center;
-    padding:14px; text-align:center; border-radius:22px; box-shadow:0 10px 24px rgba(0,0,0,0.08);
+    position:absolute; inset:0; backface-visibility:hidden; border-radius:16px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; padding:8px; text-align:center;
+    border:1px solid rgba(34,48,43,0.18); box-shadow:0 8px 18px rgba(0,0,0,0.1);
   }
-  .flip-face .icon{ font-size:30px; margin-bottom:8px; }
-  .flip-face .title{ font-family:'Fraunces',serif; font-size:15px; }
-  .flip-back{ transform:rotateY(180deg); background:linear-gradient(180deg, var(--teal-2), var(--teal)); color:var(--cream-text); }
-  .flip-back p{ font-size:12.5px; margin:0; }
+  .flip-front{ background:linear-gradient(145deg,#1E4A43,#12342f); color:var(--gold); font-family:'Space Mono',monospace; font-size:12px; }
+  .flip-back{ transform:rotateY(180deg); background:linear-gradient(180deg,#fff7e9,var(--paper-soft)); color:var(--ink); }
+  .flip-back .icon{ font-size:26px; }
+  .flip-back .title{ font-family:'Fraunces',serif; font-size:12.5px; line-height:1.25; }
+  .flip-card.matched .flip-back{ color:var(--paper-soft); }
+  .found-list{ margin-top:22px; display:grid; gap:10px; }
+  .found-item{
+    background:var(--paper-soft); border-left:3px solid var(--rust); padding:10px 14px; font-size:14px;
+    animation:rise .45s ease;
+  }
+  .found-item b{ font-family:'Fraunces',serif; font-weight:500; }
 
-  /* ---------------- TICKETS (postcards reimagined) ---------------- */
-  .ticket-strip{ display:flex; gap:22px; overflow-x:auto; padding:24px 4px 10px; }
+  /* ---------------- DAY 3: PUNCH THE TICKETS ---------------- */
+  .ticket-strip{ display:flex; gap:20px; overflow-x:auto; padding:22px 4px 14px; scroll-snap-type:x mandatory; }
   .memory-ticket{
-    flex:0 0 240px; background:linear-gradient(180deg, #fff8eb, var(--paper-soft)); position:relative;
-    padding:16px 18px 18px; border:1px solid rgba(34,48,43,0.15); border-radius:22px; box-shadow:0 12px 28px rgba(0,0,0,0.08);
-    transition:transform .22s ease, box-shadow .22s ease;
+    flex:0 0 245px; scroll-snap-align:center; background:linear-gradient(180deg,#fff8eb,var(--paper-soft));
+    padding:16px 18px 18px; border:1px solid rgba(34,48,43,0.15); border-radius:22px; position:relative;
+    box-shadow:0 12px 28px rgba(0,0,0,0.08); text-align:left; color:var(--ink); width:100%;
   }
-  .memory-ticket:hover{ transform:translateY(-4px) rotate(-1deg); box-shadow:0 18px 34px rgba(0,0,0,0.12); }
-  .memory-ticket::before{
-    content:''; position:absolute; left:-7px; top:50%; transform:translateY(-50%);
-    width:14px; height:14px; border-radius:50%; background:var(--teal);
+  .memory-ticket::before,.memory-ticket::after{
+    content:''; position:absolute; top:50%; transform:translateY(-50%); width:14px; height:14px;
+    border-radius:50%; background:var(--teal);
   }
-  .memory-ticket::after{
-    content:''; position:absolute; right:-7px; top:50%; transform:translateY(-50%);
-    width:14px; height:14px; border-radius:50%; background:var(--teal);
-  }
+  .memory-ticket::before{ left:-7px; }
+  .memory-ticket::after{ right:-7px; }
   .t-no{ font-family:'Space Mono',monospace; font-size:10.5px; color:var(--rust); margin-bottom:10px; }
   .t-route{ font-size:13px; margin-bottom:4px; }
   .t-route b{ font-family:'Space Mono',monospace; font-weight:400; }
-  .t-cap{ font-family:'Caveat',cursive; font-size:18px; margin-top:10px; border-top:1px dashed rgba(34,48,43,0.25); padding-top:8px; }
+  .t-cap{ font-family:'Caveat',cursive; font-size:18px; margin-top:10px; border-top:1px dashed rgba(34,48,43,0.25); padding-top:8px; min-height:34px; color:rgba(34,48,43,0.25); }
+  .memory-ticket.punched .t-cap{ color:var(--ink); animation:rise .4s ease; }
+  .punch-btn{
+    position:absolute; inset:0; border:none; border-radius:22px; background:rgba(21,56,51,0.93);
+    color:var(--paper-soft); font-family:'Space Mono',monospace; font-size:12px; letter-spacing:0.06em;
+    display:flex; align-items:center; justify-content:center; flex-direction:column; gap:6px;
+  }
+  .punch-btn .big{ font-size:22px; }
+  .memory-ticket.punched .punch-btn{ display:none; }
+  .memory-ticket.punched::before,.memory-ticket.punched::after{ box-shadow:inset 0 0 0 2px var(--rust); }
+  .punch-mark{
+    position:absolute; top:10px; right:14px; font-family:'Space Mono',monospace; font-size:10px;
+    color:var(--rust); border:1.5px solid var(--rust); border-radius:6px; padding:2px 6px; transform:rotate(-8deg); display:none;
+  }
+  .memory-ticket.punched .punch-mark{ display:block; animation:pop .3s ease; }
 
-  /* ---------------- LETTER ---------------- */
+  /* ---------------- DAY 4: THE LOCK ---------------- */
   .letter-section .ticket-card{ text-align:center; }
+  .quiz{ display:grid; gap:16px; margin-top:20px; text-align:left; }
+  .q{ background:var(--paper-soft); border-radius:18px; padding:16px 18px; border:1px solid rgba(34,48,43,0.14); }
+  .q p{ margin:0 0 12px; font-size:15px; }
+  .q-opts{ display:flex; gap:8px; flex-wrap:wrap; }
+  .q-opt{
+    border:1px solid rgba(34,48,43,0.28); background:#fff8eb; border-radius:999px; padding:8px 15px;
+    font-size:13.5px; min-height:40px;
+  }
+  .q-opt:hover:not(:disabled){ border-color:var(--rust); }
+  .q-opt.wrong{ opacity:0.4; text-decoration:line-through; cursor:default; }
+  .q-opt.right{ background:var(--rust); color:var(--paper-soft); border-color:var(--rust); cursor:default; }
+  .q-note{ font-family:'Caveat',cursive; font-size:17px; color:var(--rust); margin:10px 0 0; min-height:22px; }
+  .combo{ display:flex; gap:10px; justify-content:center; margin:24px 0 6px; }
+  .combo-slot{
+    width:52px; height:64px; border-radius:12px; background:linear-gradient(180deg,#1E4A43,#12342f);
+    color:var(--gold); font-family:'Space Mono',monospace; font-size:24px;
+    display:flex; align-items:center; justify-content:center; box-shadow:inset 0 0 0 1px rgba(243,231,206,0.15);
+  }
+  .combo-slot.set{ animation:pop .3s ease; }
   .envelope{
-    width:min(300px, 78vw); margin:20px auto 0; position:relative; cursor:pointer; height:190px;
-    transition:transform .25s ease; background:none; border:none; padding:0;
+    width:min(300px,78vw); margin:18px auto 0; position:relative; height:190px; background:none; border:none; padding:0;
+    transition:transform .25s ease;
   }
-  .envelope:hover{ transform:translateY(-3px) rotate(-1deg); }
-  .envelope:focus-visible{
-    outline:3px solid rgba(217,164,65,0.7);
-    outline-offset:6px;
-  }
-  .envelope-body{ position:absolute; inset:0; background:var(--paper-soft); border:1px solid rgba(34,48,43,0.2); }
+  .envelope:not(:disabled):hover{ transform:translateY(-3px) rotate(-1deg); }
+  .envelope:disabled{ opacity:0.55; cursor:not-allowed; }
+  .envelope-body{ position:absolute; inset:0; background:var(--paper-soft); border:1px solid rgba(34,48,43,0.2); border-radius:6px; }
   .envelope-flap{
-    position:absolute; top:0; left:0; right:0; height:95px;
-    background:#E4D2A5; border:1px solid rgba(34,48,43,0.2);
-    clip-path:polygon(0 0, 100% 0, 50% 100%);
-    transform-origin:top; transition:transform .5s; z-index:3;
+    position:absolute; top:0; left:0; right:0; height:95px; background:#E4D2A5; border:1px solid rgba(34,48,43,0.2);
+    clip-path:polygon(0 0,100% 0,50% 100%); transform-origin:top; transition:transform .5s; z-index:3;
   }
   .envelope.open .envelope-flap{ transform:rotateX(180deg); }
   .envelope-seal{
-    position:absolute; top:74px; left:50%; transform:translateX(-50%);
-    width:32px; height:32px; border-radius:50%; background:var(--rust); color:var(--paper);
-    display:flex; align-items:center; justify-content:center; font-family:'Fraunces',serif; font-size:15px; z-index:4;
+    position:absolute; top:74px; left:50%; transform:translateX(-50%); width:34px; height:34px; border-radius:50%;
+    background:var(--rust); color:var(--paper); display:flex; align-items:center; justify-content:center;
+    font-family:'Fraunces',serif; font-size:15px; z-index:4; transition:opacity .3s;
   }
   .envelope.open .envelope-seal{ opacity:0; }
   .letter-note{
-    max-width:440px; margin:26px auto 0; background:linear-gradient(180deg, #fff8eb, var(--paper-soft));
-    border-left:3px solid var(--rust); padding:26px 30px; text-align:left;
-    opacity:0; transform:translateY(14px); transition:opacity .5s, transform .5s; border-radius:0 22px 22px 0; box-shadow:0 12px 30px rgba(0,0,0,0.08);
+    max-width:460px; margin:24px auto 0; background:linear-gradient(180deg,#fff8eb,var(--paper-soft));
+    border-left:3px solid var(--rust); padding:26px 30px; text-align:left; border-radius:0 22px 22px 0; display:none;
   }
-  .letter-note.show{ opacity:1; transform:translateY(0); }
+  .letter-note.show{ display:block; animation:rise .5s ease; }
   .letter-note p{ font-size:15.5px; margin:0 0 14px; }
-  .letter-note p:last-of-type{ margin-bottom:0; }
-  .letter-note .sign{ display:block; margin-top:16px; font-family:'Caveat', cursive; font-size:21px; color:var(--rust); }
-  .envelope-hint{ margin-top:14px; font-family:'Caveat', cursive; font-size:17px; color:var(--ink-soft); }
+  .letter-note .sign{ display:block; margin-top:16px; font-family:'Caveat',cursive; font-size:21px; color:var(--rust); }
+  .envelope-hint{ margin-top:14px; font-family:'Caveat',cursive; font-size:17px; color:var(--ink-soft); }
 
-  /* ---------------- CLOSING / BOARDING PASS ---------------- */
+  /* ---------------- DAY 5: FINAL ---------------- */
   .closing .ticket-card{ text-align:left; }
   .boarding-pass{
-    margin-top:24px; background:linear-gradient(135deg, #12342f, #1a4740); color:var(--cream-text);
-    padding:24px 26px; position:relative; overflow:hidden; border-radius:24px; box-shadow:inset 0 0 0 1px rgba(243,231,206,0.08);
+    margin-top:22px; background:linear-gradient(135deg,#12342f,#1a4740); color:var(--cream-text);
+    padding:24px 26px; border-radius:24px; position:relative; overflow:hidden;
+    box-shadow:inset 0 0 0 1px rgba(243,231,206,0.08);
   }
-  .boarding-pass::before{
-    content:'BOARDING PASS'; position:absolute; top:10px; right:16px;
-    font-family:'Space Mono',monospace; font-size:10px; letter-spacing:0.1em; color:var(--gold); opacity:0.8;
-  }
+  .bp-tag{ font-family:'Space Mono',monospace; font-size:10px; letter-spacing:0.1em; color:var(--gold); }
   .bp-row{ display:flex; justify-content:space-between; gap:16px; margin-bottom:14px; flex-wrap:wrap; }
   .bp-field{ font-family:'Space Mono',monospace; font-size:11px; color:var(--cream-text-muted); margin-bottom:3px; }
   .bp-value{ font-family:'Fraunces',serif; font-size:16px; }
   .bp-note{ font-size:14.5px; color:var(--cream-text-muted); margin-top:10px; border-top:1px dashed rgba(243,231,206,0.25); padding-top:14px; }
-  .closing-sign{ display:block; margin-top:22px; font-family:'Caveat',cursive; font-size:20px; color:var(--rust); }
+  .boarded-stamp{
+    position:absolute; top:34%; right:8%; border:3px solid var(--rust); color:var(--rust);
+    font-family:'Space Mono',monospace; font-weight:700; font-size:20px; padding:6px 12px; border-radius:8px;
+    transform:rotate(-14deg) scale(2); opacity:0; transition:opacity .3s ease, transform .4s ease;
+  }
+  .boarded-stamp.show{ opacity:1; transform:rotate(-14deg) scale(1); }
+  .board-btn{
+    border:none; border-radius:999px; min-height:50px; padding:0 26px; margin-top:22px; font-weight:600; font-size:15px;
+    background:linear-gradient(135deg,var(--gold),#f0bc56); color:var(--teal); box-shadow:0 14px 28px rgba(217,164,65,0.25);
+  }
+  .closing-sign{ display:block; margin-top:20px; font-family:'Caveat',cursive; font-size:20px; color:var(--rust); }
+  .final-note{ display:none; margin-top:18px; }
+  .final-note.show{ display:block; animation:rise .5s ease; }
 
   @media (max-width:640px){
-    .progress-pill{ top:12px; width:calc(100% - 28px); justify-content:center; }
-    .ticket-card{ padding:32px 24px 28px; border-radius:24px; }
-    .hero-actions{ flex-direction:column; align-items:stretch; width:min(100%, 320px); }
-    .hero-btn, .ghost-link{ width:100%; }
+    section{ padding:64px 0; }
+    .hud{ top:10px; width:calc(100% - 24px); justify-content:space-between; }
+    .ticket-card{ padding:30px 22px 26px; border-radius:24px; }
+    .hero-actions{ flex-direction:column; align-items:stretch; width:min(100%,320px); }
+    .hero-btn,.ghost-link{ width:100%; }
+    .combo-slot{ width:46px; height:58px; font-size:21px; }
   }
 
   @media (prefers-reduced-motion: reduce){
     html{ scroll-behavior:auto; }
-    *, *::before, *::after{
-      animation:none !important;
-      transition:none !important;
-    }
-    section{
-      opacity:1;
-      transform:none;
-    }
+    *,*::before,*::after{ animation:none !important; transition:none !important; }
   }
 </style>
 </head>
 <body data-birthday-year="2026" data-birthday-month="9">
-<div class="progress-pill"><span class="mono" id="unlockStatus">Checking surprises...</span><span class="progress-preview" id="previewBadge" hidden>preview mode</span></div>
+
+<div class="hud">
+  <span class="mono" id="hudCount">0 / 6 stamps</span>
+  <span class="hud-bar"><span id="hudFill"></span></span>
+  <button class="hud-btn" id="openPassport" type="button">Passport</button>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"><b id="toastTitle"></b><small id="toastBody"></small></div>
 <div class="confetti-layer" id="confettiLayer" aria-hidden="true"></div>
 
-<section class="hero in-view">
+<div class="sheet" id="passportSheet" role="dialog" aria-modal="true" aria-labelledby="passportTitle">
+  <div class="passport">
+    <h3 id="passportTitle">Your passport</h3>
+    <p class="sub">Six stamps to collect. One per day, earned by playing.</p>
+    <div class="stamp-grid" id="stampGrid"></div>
+    <div class="passport-foot">
+      <button class="link-btn" id="resetProgress" type="button">Start over</button>
+      <button class="solid-btn" id="closePassport" type="button">Close</button>
+    </div>
+  </div>
+</div>
+
+<section class="hero">
   <div class="ticket-code mono">TICKET NO. 09-17 &middot; ONE PASSENGER</div>
   <h1>One ticket, just for you.</h1>
-  <p>This unlocks in pieces — a little more each day until the 17th. Check back daily.</p>
+  <p>Five days, five little games. Win each one and you get a stamp. Collect all six and the last page opens on the 17th.</p>
   <div class="hero-actions">
-    <button class="hero-btn" id="jumpToToday" type="button">Open the latest surprise</button>
-    <a class="ghost-link mono" href="?preview=all">preview every day</a>
+    <button class="hero-btn" id="jumpToToday" type="button">Play the newest one</button>
+    <a class="ghost-link mono" href="?preview=all">peek at every day</a>
   </div>
   <div class="calendar-strip" id="calendarStrip">
-    <button class="cal-tile" data-day="0" data-target="#cake" aria-label="Open September 13 birthday surprise"><span class="cal-date mono">13</span><span class="cal-icon">🕯️</span><span class="cal-status"></span></button>
-    <button class="cal-tile" data-day="1" data-target="#menu" aria-label="Open September 14 birthday surprise"><span class="cal-date mono">14</span><span class="cal-icon">🍩</span><span class="cal-status"></span></button>
-    <button class="cal-tile" data-day="2" data-target="#tickets" aria-label="Open September 15 birthday surprise"><span class="cal-date mono">15</span><span class="cal-icon">🎫</span><span class="cal-status"></span></button>
-    <button class="cal-tile" data-day="3" data-target="#letter" aria-label="Open September 16 birthday surprise"><span class="cal-date mono">16</span><span class="cal-icon">✉️</span><span class="cal-status"></span></button>
-    <button class="cal-tile" data-day="4" data-target="#closing" aria-label="Open September 17 birthday surprise"><span class="cal-date mono">17</span><span class="cal-icon">🎂</span><span class="cal-status"></span></button>
+    <button class="cal-tile" data-day="0" data-target="#cake" aria-label="September 13: candle game"><span class="cal-date mono">13</span><span class="cal-icon">🕯️</span><span class="cal-status"></span></button>
+    <button class="cal-tile" data-day="1" data-target="#menu" aria-label="September 14: matching game"><span class="cal-date mono">14</span><span class="cal-icon">🍩</span><span class="cal-status"></span></button>
+    <button class="cal-tile" data-day="2" data-target="#tickets" aria-label="September 15: ticket punching"><span class="cal-date mono">15</span><span class="cal-icon">🎫</span><span class="cal-status"></span></button>
+    <button class="cal-tile" data-day="3" data-target="#letter" aria-label="September 16: the locked letter"><span class="cal-date mono">16</span><span class="cal-icon">✉️</span><span class="cal-status"></span></button>
+    <button class="cal-tile" data-day="4" data-target="#closing" aria-label="September 17: the last page"><span class="cal-date mono">17</span><span class="cal-icon">🎂</span><span class="cal-status"></span></button>
   </div>
   <div class="perf-line"></div>
 </section>
 
+<!-- DAY 1 -->
 <section class="cake-section card-section" id="cake" data-day="0">
   <div class="wrap">
-  <div class="ticket-card day-gate">
-    <h2>Make a wish</h2>
-    <p class="sub">Tap each candle to blow it out.</p>
-    <div class="cake-stage">
-      <div class="candles" id="candles">
-        <button class="candle-btn" data-i="0" aria-label="Blow out candle 1"><div class="flame"></div><div class="candle-stick"></div></button>
-        <button class="candle-btn" data-i="1" aria-label="Blow out candle 2"><div class="flame"></div><div class="candle-stick"></div></button>
-        <button class="candle-btn" data-i="2" aria-label="Blow out candle 3"><div class="flame"></div><div class="candle-stick"></div></button>
-        <button class="candle-btn" data-i="3" aria-label="Blow out candle 4"><div class="flame"></div><div class="candle-stick"></div></button>
-        <button class="candle-btn" data-i="4" aria-label="Blow out candle 5"><div class="flame"></div><div class="candle-stick"></div></button>
-      </div>
-      <svg class="cake-svg" viewBox="0 0 300 150" xmlns="http://www.w3.org/2000/svg">
-        <rect x="40" y="90" width="220" height="50" rx="6" fill="#FBF3E1" stroke="#22302B" stroke-opacity="0.2"/>
-        <rect x="40" y="90" width="220" height="14" fill="#D9A441" opacity="0.55"/>
-        <rect x="55" y="60" width="190" height="34" rx="6" fill="#FBF3E1" stroke="#22302B" stroke-opacity="0.2"/>
-        <rect x="55" y="60" width="190" height="12" fill="#B5482A" opacity="0.4"/>
-        <circle cx="90" cy="88" r="4" fill="#153833"/>
-        <circle cx="130" cy="88" r="4" fill="#B5482A"/>
-        <circle cx="170" cy="88" r="4" fill="#D9A441"/>
-        <circle cx="210" cy="88" r="4" fill="#153833"/>
-      </svg>
-      <p class="cake-hint" id="cakeHint">5 candles left</p>
-      <div class="wish-reveal" id="wishReveal">
-        <p>I wished for a lot more days like the ones we've already had — cooking something up, walking nowhere in particular, and talking about everything.</p>
-        <span class="sign hand">Happy birthday. I mean every word.</span>
+    <div class="ticket-card day-gate">
+      <div class="day-badge mono">SEP 13 &middot; GAME ONE</div>
+      <h2>Blow them all out at once</h2>
+      <p class="sub">Tap a candle and it goes out — but these ones relight. Get all five dark at the same time.</p>
+      <div class="cake-stage">
+        <div class="candles" id="candles">
+          <button class="candle-btn" data-i="0" aria-label="Blow out candle 1"><span class="flame"></span><span class="candle-stick"></span></button>
+          <button class="candle-btn" data-i="1" aria-label="Blow out candle 2"><span class="flame"></span><span class="candle-stick"></span></button>
+          <button class="candle-btn" data-i="2" aria-label="Blow out candle 3"><span class="flame"></span><span class="candle-stick"></span></button>
+          <button class="candle-btn" data-i="3" aria-label="Blow out candle 4"><span class="flame"></span><span class="candle-stick"></span></button>
+          <button class="candle-btn" data-i="4" aria-label="Blow out candle 5"><span class="flame"></span><span class="candle-stick"></span></button>
+        </div>
+        <svg class="cake-svg" viewBox="0 0 300 150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A two-tier birthday cake">
+          <rect x="40" y="90" width="220" height="50" rx="6" fill="#FBF3E1" stroke="#22302B" stroke-opacity="0.2"/>
+          <rect x="40" y="90" width="220" height="14" fill="#D9A441" opacity="0.55"/>
+          <rect x="55" y="60" width="190" height="34" rx="6" fill="#FBF3E1" stroke="#22302B" stroke-opacity="0.2"/>
+          <rect x="55" y="60" width="190" height="12" fill="#B5482A" opacity="0.4"/>
+          <circle cx="90" cy="88" r="4" fill="#153833"/>
+          <circle cx="130" cy="88" r="4" fill="#B5482A"/>
+          <circle cx="170" cy="88" r="4" fill="#D9A441"/>
+          <circle cx="210" cy="88" r="4" fill="#153833"/>
+        </svg>
+        <p class="cake-hint" id="cakeHint">5 still lit</p>
+        <div class="scorebar"><span>tries <b id="candleTries">0</b></span><span>best time <b id="candleBest">—</b></span></div>
+        <div class="reveal" id="wishReveal">
+          <p>I wished for a lot more days like the ones we've already had — cooking something up, walking nowhere in particular, and talking about everything.</p>
+          <span class="sign hand">Happy birthday. I mean every word.</span>
+        </div>
       </div>
     </div>
-  </div>
-  <div class="day-locked"><div class="lock-card"><div class="lock-icon">🔒</div><p>This one unlocks on Sep 13.</p></div></div>
+    <div class="day-locked"><div class="lock-card"><div class="lock-icon">🔒</div><p>This one opens on Sep 13.</p></div></div>
   </div>
 </section>
 
+<!-- DAY 2 -->
 <section class="menu-section card-section" id="menu" data-day="1">
   <div class="wrap">
-  <div class="ticket-card day-gate">
-    <h2>Her usual order</h2>
-    <p class="sub">Tap a card to flip it.</p>
-    <div class="menu-grid">
-
-      <button class="flip-card" type="button" aria-label="Flip Glazed donut memory card" aria-pressed="false"><div class="flip-inner">
-        <div class="flip-face flip-front" aria-hidden="false"><div class="icon">🍩</div><div class="title">Glazed donut</div></div>
-        <div class="flip-face flip-back" aria-hidden="true"><p>Dunkin, always the glazed one. Non-negotiable.</p></div>
-      </div></button>
-
-      <button class="flip-card" type="button" aria-label="Flip Sushi memory card" aria-pressed="false"><div class="flip-inner">
-        <div class="flip-face flip-front" aria-hidden="false"><div class="icon">🍣</div><div class="title">Sushi</div></div>
-        <div class="flip-face flip-back" aria-hidden="true"><p>The place on McMillan Street. She'd pick it every time.</p></div>
-      </div></button>
-
-      <button class="flip-card" type="button" aria-label="Flip Cheesecake memory card" aria-pressed="false"><div class="flip-inner">
-        <div class="flip-face flip-front" aria-hidden="false"><div class="icon">🍰</div><div class="title">Cheesecake</div></div>
-        <div class="flip-face flip-back" aria-hidden="true"><p>Or tiramisu, depending on her mood that day.</p></div>
-      </div></button>
-
-      <button class="flip-card" type="button" aria-label="Flip The usual stores memory card" aria-pressed="false"><div class="flip-inner">
-        <div class="flip-face flip-front" aria-hidden="false"><div class="icon">🛒</div><div class="title">The usual stores</div></div>
-        <div class="flip-face flip-back" aria-hidden="true"><p>Trader Joe's, Target, Kenwood — a full afternoon, every time.</p></div>
-      </div></button>
-
-      <button class="flip-card" type="button" aria-label="Flip Ice cream memory card" aria-pressed="false"><div class="flip-inner">
-        <div class="flip-face flip-front" aria-hidden="false"><div class="icon">🍦</div><div class="title">Ice cream</div></div>
-        <div class="flip-face flip-back" aria-hidden="true"><p>Downtown, after a day of walking around Cincinnati.</p></div>
-      </div></button>
-
-      <button class="flip-card" type="button" aria-label="Flip Movie nights memory card" aria-pressed="false"><div class="flip-inner">
-        <div class="flip-face flip-front" aria-hidden="false"><div class="icon">🎬</div><div class="title">Movie nights</div></div>
-        <div class="flip-face flip-back" aria-hidden="true"><p>Musafir Cafe — "musafir" means traveler, which tracks. Jab Tak Hai Jaan for when a good cry is on the agenda.</p></div>
-      </div></button>
-
-      <button class="flip-card" type="button" aria-label="Flip Her go-to drink memory card" aria-pressed="false"><div class="flip-inner">
-        <div class="flip-face flip-front" aria-hidden="false"><div class="icon">❓</div><div class="title">Her go-to drink</div></div>
-        <div class="flip-face flip-back" aria-hidden="true"><p>Still don't remember what it's called. Ask me again and I'll get it wrong.</p></div>
-      </div></button>
-
+    <div class="ticket-card day-gate">
+      <div class="day-badge mono">SEP 14 &middot; GAME TWO</div>
+      <h2>Match her usual order</h2>
+      <p class="sub">Every picture has a name hiding somewhere. Pair them all up.</p>
+      <div class="match-grid" id="matchGrid"></div>
+      <div class="scorebar"><span>pairs <b id="matchPairs">0 / 7</b></span><span>flips <b id="matchMoves">0</b></span></div>
+      <div class="found-list" id="foundList"></div>
     </div>
-  </div>
-  <div class="day-locked"><div class="lock-card"><div class="lock-icon">🔒</div><p>This one unlocks on Sep 14.</p></div></div>
+    <div class="day-locked"><div class="lock-card"><div class="lock-icon">🔒</div><p>This one opens on Sep 14.</p></div></div>
   </div>
 </section>
 
+<!-- DAY 3 -->
 <section class="tickets-section card-section" id="tickets" data-day="2">
   <div class="wrap">
-  <div class="ticket-card day-gate">
-    <h2>A few tickets we've kept</h2>
-    <p class="sub">Swap the routes for real photos whenever you're ready.</p>
-    <div class="ticket-strip">
-
-      <div class="memory-ticket">
-        <div class="t-no mono">NO. 001</div>
-        <div class="t-route"><b class="mono">FROM</b> our kitchen &nbsp; <b class="mono">TO</b> wherever the recipe took us</div>
-        <div class="t-cap hand">cooking something up, again</div>
+    <div class="ticket-card day-gate">
+      <div class="day-badge mono">SEP 15 &middot; GAME THREE</div>
+      <h2>Punch every ticket</h2>
+      <p class="sub">Seven stubs we never threw away. Punch one to see where it went.</p>
+      <div class="ticket-strip" id="ticketStrip"></div>
+      <div class="scorebar"><span>punched <b id="ticketCount">0 / 7</b></span><span>scroll sideways for more →</span></div>
+      <div class="reveal" id="ticketReveal">
+        <p>There's one stub left blank in there on purpose. Whatever we do next goes on that one.</p>
+        <span class="sign hand">Your pick this time.</span>
       </div>
-
-      <div class="memory-ticket">
-        <div class="t-no mono">NO. 002</div>
-        <div class="t-route"><b class="mono">FROM</b> nowhere &nbsp; <b class="mono">TO</b> nowhere in particular</div>
-        <div class="t-cap hand">our usual walk</div>
-      </div>
-
-      <div class="memory-ticket">
-        <div class="t-no mono">NO. 003</div>
-        <div class="t-route"><b class="mono">FROM</b> home &nbsp; <b class="mono">TO</b> downtown Cincinnati</div>
-        <div class="t-cap hand">the day trip downtown</div>
-      </div>
-
-      <div class="memory-ticket">
-        <div class="t-no mono">NO. 004</div>
-        <div class="t-route"><b class="mono">FROM</b> fountain square &nbsp; <b class="mono">TO</b> one cone each</div>
-        <div class="t-cap hand">ice cream after all that walking</div>
-      </div>
-
-      <div class="memory-ticket">
-        <div class="t-no mono">NO. 005</div>
-        <div class="t-route"><b class="mono">FROM</b> platform A &nbsp; <b class="mono">TO</b> platform B (does it matter?)</div>
-        <div class="t-cap hand">the train ride</div>
-      </div>
-
-      <div class="memory-ticket">
-        <div class="t-no mono">NO. 006</div>
-        <div class="t-route"><b class="mono">FROM</b> Bellevue Park &nbsp; <b class="mono">TO</b> Bellevue Park, again</div>
-        <div class="t-cap hand">once wasn't enough</div>
-      </div>
-
-      <div class="memory-ticket">
-        <div class="t-no mono">NO. 007</div>
-        <div class="t-route"><b class="mono">FROM</b> Calhoun &nbsp; <b class="mono">TO</b> wherever you are now</div>
-        <div class="t-cap hand">still feels like home</div>
-      </div>
-
     </div>
-  </div>
-  <div class="day-locked"><div class="lock-card"><div class="lock-icon">🔒</div><p>This one unlocks on Sep 15.</p></div></div>
+    <div class="day-locked"><div class="lock-card"><div class="lock-icon">🔒</div><p>This one opens on Sep 15.</p></div></div>
   </div>
 </section>
 
+<!-- DAY 4 -->
 <section class="letter-section card-section" id="letter" data-day="3">
   <div class="wrap">
-  <div class="ticket-card day-gate">
-    <h2>One more thing</h2>
-    <button class="envelope" id="envelope" type="button" aria-controls="letterNote" aria-expanded="false" aria-label="Open birthday letter">
-      <div class="envelope-body"></div>
-      <div class="envelope-flap"></div>
-      <div class="envelope-seal">S</div>
-    </button>
-    <p class="envelope-hint">tap or press Enter or Space on the envelope</p>
-    <div class="letter-note" id="letterNote">
-      <p>I don't say this enough, so I'm saying it here instead: when you were still around, those long conversations we'd have almost every day were one of my favorite parts of being here. I haven't found anyone else I can talk to like that, about absolutely nothing and somehow never run out of things to say.</p>
-      <p>The distance hasn't really changed much, if I'm honest. I still think of things I want to tell you the same way I did when you were here. I know Cincinnati misses you too — Calhoun especially, probably.</p>
-      <p>So today's just a reminder: you're missed more than you probably realize, and you're one of the people I'm most grateful to call a friend.</p>
-      <span class="sign hand">Happy birthday. Call me when you get a chance.</span>
+    <div class="ticket-card day-gate">
+      <div class="day-badge mono">SEP 16 &middot; GAME FOUR</div>
+      <h2>The letter is locked</h2>
+      <p class="sub">Three questions only you can answer. Each right answer gives you a digit.</p>
+      <div class="quiz" id="quiz"></div>
+      <div class="combo" id="combo" aria-label="Unlock code">
+        <div class="combo-slot" data-slot="0">?</div>
+        <div class="combo-slot" data-slot="1">?</div>
+        <div class="combo-slot" data-slot="2">?</div>
+      </div>
+      <button class="envelope" id="envelope" type="button" aria-controls="letterNote" aria-expanded="false" aria-label="Open the letter" disabled>
+        <span class="envelope-body"></span>
+        <span class="envelope-flap"></span>
+        <span class="envelope-seal">S</span>
+      </button>
+      <p class="envelope-hint" id="envelopeHint">the seal breaks once the code is complete</p>
+      <div class="letter-note" id="letterNote">
+        <p>I don't say this enough, so I'm saying it here instead: when you were still around, those long conversations we'd have almost every day were one of my favorite parts of being here. I haven't found anyone else I can talk to like that, about absolutely nothing and somehow never run out of things to say.</p>
+        <p>The distance hasn't really changed much, if I'm honest. I still think of things I want to tell you the same way I did when you were here. I know Cincinnati misses you too — Calhoun especially, probably.</p>
+        <p>So today's just a reminder: you're missed more than you probably realize, and you're one of the people I'm most grateful to call a friend.</p>
+        <span class="sign hand">Happy birthday. Call me when you get a chance.</span>
+      </div>
     </div>
-  </div>
-  <div class="day-locked"><div class="lock-card"><div class="lock-icon">🔒</div><p>This one unlocks on Sep 16.</p></div></div>
+    <div class="day-locked"><div class="lock-card"><div class="lock-icon">🔒</div><p>This one opens on Sep 16.</p></div></div>
   </div>
 </section>
 
+<!-- DAY 5 -->
 <section class="closing card-section" id="closing" data-day="4">
   <div class="wrap">
-  <div class="ticket-card day-gate">
-    <h2>That's it. That's the whole thing.</h2>
-    <p class="sub">Made with a few memories, a lot of appreciation, and no help from you at all.</p>
-    <div class="boarding-pass">
-      <div class="bp-row">
-        <div><div class="bp-field">PASSENGER</div><div class="bp-value">Friend</div></div>
-        <div><div class="bp-field">DATE</div><div class="bp-value">Sep 17</div></div>
+    <div class="ticket-card day-gate">
+      <div class="day-badge mono">SEP 17 &middot; LAST PAGE</div>
+      <h2>That's it. That's the whole thing.</h2>
+      <p class="sub">Made with a few memories, a lot of appreciation, and no help from you at all.</p>
+      <div class="boarding-pass">
+        <div class="bp-tag mono">BOARDING PASS</div>
+        <div class="bp-row" style="margin-top:12px">
+          <div><div class="bp-field">PASSENGER</div><div class="bp-value">Friend</div></div>
+          <div><div class="bp-field">DATE</div><div class="bp-value">Sep 17</div></div>
+        </div>
+        <div class="bp-row"><div><div class="bp-field">FROM</div><div class="bp-value">Everything you've already done</div></div></div>
+        <div class="bp-row"><div><div class="bp-field">TO</div><div class="bp-value">Wherever the CAT takes you</div></div></div>
+        <div class="bp-row">
+          <div><div class="bp-field">GATE</div><div class="bp-value">Confidence</div></div>
+          <div><div class="bp-field">SEAT</div><div class="bp-value">Already earned</div></div>
+        </div>
+        <p class="bp-note">However this next one goes, you've already proven you can land anywhere. Go get it.</p>
+        <div class="boarded-stamp mono" id="boardedStamp">BOARDED</div>
       </div>
-      <div class="bp-row">
-        <div><div class="bp-field">FROM</div><div class="bp-value">Everything you've already done</div></div>
+      <button class="board-btn" id="boardBtn" type="button">Board</button>
+      <p class="sub" id="boardStatus" style="margin-top:12px"></p>
+      <div class="final-note" id="finalNote">
+        <p>You finished the whole thing. Five days, six stamps, one very long way of saying I'm glad you exist.</p>
+        <span class="closing-sign hand">Happy birthday. Always in your corner.</span>
       </div>
-      <div class="bp-row">
-        <div><div class="bp-field">TO</div><div class="bp-value">Wherever the CAT takes you</div></div>
-      </div>
-      <div class="bp-row">
-        <div><div class="bp-field">GATE</div><div class="bp-value">Confidence</div></div>
-        <div><div class="bp-field">SEAT</div><div class="bp-value">Already earned</div></div>
-      </div>
-      <p class="bp-note">However this next one goes, you've already proven you can land anywhere. Go get it.</p>
     </div>
-    <span class="closing-sign hand">Happy birthday. Always in your corner.</span>
-  </div>
-  <div class="day-locked"><div class="lock-card"><div class="lock-icon">🎂</div><p>The last part unlocks on your birthday — Sep 17.</p></div></div>
+    <div class="day-locked"><div class="lock-card"><div class="lock-icon">🎂</div><p>The last page opens on your birthday — Sep 17.</p></div></div>
   </div>
 </section>
 
 <script>
-  const confettiLayer = document.getElementById('confettiLayer');
-  const unlockStatus = document.getElementById('unlockStatus');
-  const previewBadge = document.getElementById('previewBadge');
-  const jumpToToday = document.getElementById('jumpToToday');
-  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+(function(){
+  "use strict";
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var KEY = 'one-ticket-pass-v1';
+  var save = { stamps: [], done: [], bestCandle: null };
 
-  function burstConfetti(count = 20){
-    if (!confettiLayer || reduceMotion) return;
-    const colors = ['#D9A441', '#B5482A', '#F3E7CE', '#A9C0B7'];
-    for (let i = 0; i < count; i++){
-      const piece = document.createElement('span');
-      piece.className = 'confetti-piece';
-      piece.style.left = Math.random() * 100 + 'vw';
-      piece.style.background = colors[i % colors.length];
-      piece.style.setProperty('--x', (Math.random() * 180 - 90) + 'px');
-      piece.style.setProperty('--r', (Math.random() * 540 - 270) + 'deg');
-      piece.style.animationDelay = (Math.random() * 120) + 'ms';
-      piece.addEventListener('animationend', () => piece.remove());
-      confettiLayer.appendChild(piece);
+  try {
+    var raw = localStorage.getItem(KEY);
+    if (raw) {
+      var parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object') {
+        save.stamps = Array.isArray(parsed.stamps) ? parsed.stamps : [];
+        save.done = Array.isArray(parsed.done) ? parsed.done : [];
+        save.bestCandle = typeof parsed.bestCandle === 'number' ? parsed.bestCandle : null;
+      }
+    }
+  } catch (e) {}
+
+  function persist(){ try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} }
+
+  var STAMPS = [
+    { id:'wish',    icon:'🕯️', name:'Wish maker',     desc:'Got all five candles out at once.' },
+    { id:'breath',  icon:'💨', name:'One big breath',  desc:'Did it in under 12 seconds.' },
+    { id:'order',   icon:'🍩', name:'The usual',       desc:'Matched every pair.' },
+    { id:'tickets', icon:'🎫', name:'Stub collector',  desc:'Punched all seven tickets.' },
+    { id:'code',    icon:'🔓', name:'Codebreaker',     desc:'Cracked the letter open.' },
+    { id:'boarded', icon:'✈️', name:'Boarded',         desc:'Made it to the last page.' }
+  ];
+
+  /* ---------- HUD, toast, confetti ---------- */
+  var hudCount = document.getElementById('hudCount');
+  var hudFill = document.getElementById('hudFill');
+  var confettiLayer = document.getElementById('confettiLayer');
+  var toast = document.getElementById('toast');
+  var toastTitle = document.getElementById('toastTitle');
+  var toastBody = document.getElementById('toastBody');
+  var toastTimer;
+
+  function confetti(count){
+    if (reduceMotion || !confettiLayer) return;
+    var colors = ['#D9A441','#B5482A','#F3E7CE','#A9C0B7'];
+    for (var i = 0; i < count; i++){
+      var p = document.createElement('span');
+      p.className = 'confetti-piece';
+      p.style.left = (Math.random() * 100) + 'vw';
+      p.style.background = colors[i % colors.length];
+      p.style.setProperty('--x', (Math.random() * 180 - 90) + 'px');
+      p.style.setProperty('--r', (Math.random() * 540 - 270) + 'deg');
+      p.style.animationDelay = (Math.random() * 140) + 'ms';
+      p.addEventListener('animationend', function(){ this.remove(); });
+      confettiLayer.appendChild(p);
     }
   }
 
-  // Day-by-day unlock logic (Sep 13 -> Sep 17)
-  (function(){
-    const now = new Date();
-    const birthdayYear = Number(document.body.dataset.birthdayYear || now.getFullYear());
-    const birthdayMonthIndex = Number(document.body.dataset.birthdayMonth || 9) - 1;
-    const currentDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    const dayDates = [13,14,15,16,17].map(d => new Date(birthdayYear, birthdayMonthIndex, d));
-    const isBeforeBirthdayWindow = currentDate < dayDates[0];
-    const isAfterBirthdayWindow = currentDate > dayDates[dayDates.length - 1];
+  function showToast(title, body){
+    toastTitle.textContent = title;
+    toastBody.textContent = body;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toast.classList.remove('show'); }, 3600);
+  }
 
-    const params = new URLSearchParams(window.location.search);
-    const previewAll = params.get('preview') === 'all';
+  function renderHud(){
+    var n = save.stamps.length;
+    hudCount.textContent = n + ' / ' + STAMPS.length + ' stamps';
+    hudFill.style.width = Math.round((n / STAMPS.length) * 100) + '%';
+    renderStamps();
+    updateTiles();
+  }
 
-    const unlocked = dayDates.map(d => {
-      if (previewAll) return true;
-      if (isBeforeBirthdayWindow) return false;
-      if (isAfterBirthdayWindow) return true;
-      return currentDate >= d;
-    });
-    const openCount = unlocked.filter(Boolean).length;
-    const latestUnlockedIndex = unlocked.lastIndexOf(true);
-
-    if (unlockStatus) unlockStatus.textContent = `${openCount} of ${dayDates.length} surprises unlocked`;
-    if (previewAll && previewBadge) previewBadge.hidden = false;
-
-    document.querySelectorAll('section[data-day]').forEach(section => {
-      const i = parseInt(section.dataset.day, 10);
-      if (!unlocked[i]) section.classList.add('is-locked');
-    });
-
-    document.querySelectorAll('.cal-tile').forEach(tile => {
-      const i = parseInt(tile.dataset.day, 10);
-      const isToday = currentDate.getTime() === dayDates[i].getTime();
-      if (unlocked[i]){
-        tile.classList.add('unlocked');
-        tile.querySelector('.cal-status').textContent = isToday ? 'today' : 'open';
-        tile.addEventListener('click', () => {
-          const targetSection = document.querySelector(tile.dataset.target);
-          if (targetSection) targetSection.scrollIntoView({behavior: reduceMotion ? 'auto' : 'smooth'});
-        });
-      } else {
-        tile.classList.add('locked');
-        tile.disabled = true;
-      }
-      if (isToday) tile.classList.add('is-today');
-    });
-
-    if (jumpToToday){
-      if (latestUnlockedIndex === -1){
-        jumpToToday.disabled = true;
-        jumpToToday.textContent = 'Surprises unlock soon';
-      } else {
-        const todayTile = document.querySelector(`.cal-tile[data-day="${latestUnlockedIndex}"]`);
-        if (previewAll) jumpToToday.textContent = 'Open the latest surprise';
-        jumpToToday.addEventListener('click', () => {
-          if (todayTile) todayTile.click();
-        });
-      }
+  function award(id, silent){
+    if (save.stamps.indexOf(id) !== -1) return false;
+    save.stamps.push(id);
+    persist();
+    renderHud();
+    if (!silent){
+      var s = STAMPS.filter(function(x){ return x.id === id; })[0];
+      showToast(s.icon + '  Stamp earned: ' + s.name, s.desc);
+      confetti(18);
     }
-  })();
+    return true;
+  }
+  function has(id){ return save.stamps.indexOf(id) !== -1; }
+  function markDone(day){ if (save.done.indexOf(day) === -1){ save.done.push(day); persist(); updateTiles(); } }
+  function isDone(day){ return save.done.indexOf(day) !== -1; }
 
-  // Reveal sections and highlight the active tile on scroll
-  const daySections = Array.from(document.querySelectorAll('section[data-day]'));
-  const setActiveTile = activeDay => {
-    document.querySelectorAll('.cal-tile').forEach(tile => {
-      tile.classList.toggle('is-active', tile.dataset.day === activeDay);
+  /* ---------- passport ---------- */
+  var sheet = document.getElementById('passportSheet');
+  var stampGrid = document.getElementById('stampGrid');
+
+  function renderStamps(){
+    stampGrid.innerHTML = '';
+    STAMPS.forEach(function(s){
+      var d = document.createElement('div');
+      d.className = 'stamp' + (has(s.id) ? ' earned' : '');
+      d.innerHTML = '<div class="ico">' + s.icon + '</div><div class="nm">' + s.name + '</div><div class="ds">' +
+        (has(s.id) ? s.desc : 'Not earned yet') + '</div>';
+      stampGrid.appendChild(d);
     });
-  };
-  const updateActiveDayTile = () => {
-    let activeSection = null;
-    daySections.forEach(section => {
-      if (section.classList.contains('is-locked')) return;
-      const rect = section.getBoundingClientRect();
-      const visible = rect.bottom > 0 && rect.top < window.innerHeight;
-      if (!visible) return;
-      const distanceFromFocus = Math.abs((rect.top + rect.height / 2) - window.innerHeight * 0.4);
-      if (!activeSection || distanceFromFocus < activeSection.distance){
-        activeSection = { day: section.dataset.day, distance: distanceFromFocus };
+  }
+  document.getElementById('openPassport').addEventListener('click', function(){ sheet.classList.add('open'); });
+  document.getElementById('closePassport').addEventListener('click', function(){ sheet.classList.remove('open'); });
+  sheet.addEventListener('click', function(e){ if (e.target === sheet) sheet.classList.remove('open'); });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') sheet.classList.remove('open'); });
+  document.getElementById('resetProgress').addEventListener('click', function(){
+    save = { stamps: [], done: [], bestCandle: null };
+    persist();
+    window.location.reload();
+  });
+
+  /* ---------- day unlocking ---------- */
+  var now = new Date();
+  var year = Number(document.body.dataset.birthdayYear || now.getFullYear());
+  var monthIdx = Number(document.body.dataset.birthdayMonth || 9) - 1;
+  var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  var dayDates = [13,14,15,16,17].map(function(d){ return new Date(year, monthIdx, d); });
+  var previewAll = new URLSearchParams(window.location.search).get('preview') === 'all';
+  var afterWindow = today > dayDates[dayDates.length - 1];
+
+  var unlocked = dayDates.map(function(d){
+    if (previewAll || afterWindow) return true;
+    return today >= d;
+  });
+  var latest = unlocked.lastIndexOf(true);
+
+  document.querySelectorAll('section[data-day]').forEach(function(sec){
+    if (!unlocked[Number(sec.dataset.day)]) sec.classList.add('is-locked');
+  });
+
+  var tiles = Array.prototype.slice.call(document.querySelectorAll('.cal-tile'));
+  function updateTiles(){
+    tiles.forEach(function(tile){
+      var i = Number(tile.dataset.day);
+      tile.classList.toggle('cleared', isDone(i));
+      if (unlocked[i]){
+        var isToday = today.getTime() === dayDates[i].getTime();
+        tile.querySelector('.cal-status').textContent = isDone(i) ? 'done' : (isToday ? 'today' : 'play');
       }
     });
-    if (activeSection) setActiveTile(activeSection.day);
-  };
+  }
+  tiles.forEach(function(tile){
+    var i = Number(tile.dataset.day);
+    if (unlocked[i]){
+      tile.classList.add('unlocked');
+      if (today.getTime() === dayDates[i].getTime()) tile.classList.add('is-today');
+      tile.addEventListener('click', function(){
+        var t = document.querySelector(tile.dataset.target);
+        if (t) t.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' });
+      });
+    } else {
+      tile.classList.add('locked');
+      tile.disabled = true;
+    }
+  });
 
-  if ('IntersectionObserver' in window){
-    const sectionObserver = new IntersectionObserver(entries => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting){
-          entry.target.classList.add('in-view');
+  var jump = document.getElementById('jumpToToday');
+  if (latest === -1){
+    jump.disabled = true;
+    jump.textContent = 'The first game opens Sep 13';
+  } else {
+    jump.addEventListener('click', function(){
+      var firstUnplayed = -1;
+      for (var i = 0; i <= latest; i++){ if (!isDone(i)){ firstUnplayed = i; break; } }
+      var target = firstUnplayed === -1 ? latest : firstUnplayed;
+      tiles[target].click();
+    });
+  }
+
+  /* ---------- GAME 1: candle rush ---------- */
+  var candles = Array.prototype.slice.call(document.querySelectorAll('.candle-btn'));
+  var cakeHint = document.getElementById('cakeHint');
+  var wishReveal = document.getElementById('wishReveal');
+  var triesEl = document.getElementById('candleTries');
+  var bestEl = document.getElementById('candleBest');
+  var relightTimers = {};
+  var candleTries = 0;
+  var candleStart = null;
+  var candleWon = false;
+
+  if (save.bestCandle !== null) bestEl.textContent = save.bestCandle.toFixed(1) + 's';
+
+  function litCount(){
+    return candles.filter(function(c){ return !c.classList.contains('out'); }).length;
+  }
+  function relight(btn){
+    btn.classList.remove('out');
+    btn.classList.add('relit');
+    setTimeout(function(){ btn.classList.remove('relit'); }, 400);
+    updateCandleHint();
+  }
+  function updateCandleHint(){
+    if (candleWon) return;
+    var n = litCount();
+    if (n === 0){ cakeHint.textContent = 'Wish made.'; return; }
+    cakeHint.textContent = n === candles.length
+      ? 'All five are lit. Tap fast — they relight after a few seconds.'
+      : n + ' still lit';
+  }
+  function winCandles(){
+    candleWon = true;
+    Object.keys(relightTimers).forEach(function(k){ clearTimeout(relightTimers[k]); });
+    candles.forEach(function(c){ c.disabled = true; });
+    var secs = candleStart ? (Date.now() - candleStart) / 1000 : 99;
+    cakeHint.textContent = 'All out in ' + secs.toFixed(1) + ' seconds. Wish made.';
+    if (save.bestCandle === null || secs < save.bestCandle){
+      save.bestCandle = secs;
+      persist();
+      bestEl.textContent = secs.toFixed(1) + 's';
+    }
+    confetti(30);
+    setTimeout(function(){ wishReveal.classList.add('show'); }, 320);
+    award('wish');
+    if (secs < 12) setTimeout(function(){ award('breath'); }, 1200);
+    markDone(0);
+  }
+  candles.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      if (candleWon || btn.classList.contains('out')) return;
+      if (candleStart === null){ candleStart = Date.now(); candleTries++; triesEl.textContent = candleTries; }
+      btn.classList.add('out');
+      updateCandleHint();
+      if (litCount() === 0){ winCandles(); return; }
+      var delay = 3200 + Math.random() * 1800;
+      relightTimers[btn.dataset.i] = setTimeout(function(){
+        if (!candleWon){
+          relight(btn);
+          if (litCount() === candles.length){ candleStart = null; }
+        }
+      }, delay);
+    });
+  });
+  if (isDone(0)){
+    candleWon = true;
+    candles.forEach(function(c){ c.classList.add('out'); c.disabled = true; });
+    cakeHint.textContent = 'Already done. Wish made.';
+    wishReveal.classList.add('show');
+  }
+
+  /* ---------- GAME 2: memory match ---------- */
+  var MENU = [
+    { icon:'🍩', title:'Glazed donut',    note:'Dunkin, always the glazed one. Non-negotiable.' },
+    { icon:'🍣', title:'Sushi',           note:'The place on McMillan Street. She\u2019d pick it every time.' },
+    { icon:'🍰', title:'Cheesecake',      note:'Or tiramisu, depending on her mood that day.' },
+    { icon:'🛒', title:'The usual stores',note:'Trader Joe\u2019s, Target, Kenwood \u2014 a full afternoon, every time.' },
+    { icon:'🍦', title:'Ice cream',       note:'Downtown, after a day of walking around Cincinnati.' },
+    { icon:'🎬', title:'Movie nights',    note:'Musafir Cafe \u2014 "musafir" means traveler, which tracks. Jab Tak Hai Jaan for when a good cry is on the agenda.' },
+    { icon:'🥤', title:'Her go-to drink', note:'Still don\u2019t remember what it\u2019s called. Ask me again and I\u2019ll get it wrong.' }
+  ];
+  var matchGrid = document.getElementById('matchGrid');
+  var foundList = document.getElementById('foundList');
+  var pairsEl = document.getElementById('matchPairs');
+  var movesEl = document.getElementById('matchMoves');
+  var firstPick = null, boardLock = false, moves = 0, pairsFound = 0;
+
+  var deck = [];
+  MENU.forEach(function(m, i){
+    deck.push({ pair:i, kind:'icon', label:m.icon });
+    deck.push({ pair:i, kind:'title', label:m.title });
+  });
+  for (var i = deck.length - 1; i > 0; i--){
+    var j = Math.floor(Math.random() * (i + 1));
+    var tmp = deck[i]; deck[i] = deck[j]; deck[j] = tmp;
+  }
+
+  function revealNote(idx){
+    var el = document.createElement('div');
+    el.className = 'found-item';
+    el.innerHTML = '<b>' + MENU[idx].icon + '  ' + MENU[idx].title + '</b> — ' + MENU[idx].note;
+    foundList.appendChild(el);
+  }
+
+  deck.forEach(function(card, idx){
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'flip-card';
+    btn.setAttribute('aria-label', 'Card ' + (idx + 1));
+    var inner = card.kind === 'icon'
+      ? '<span class="icon">' + card.label + '</span>'
+      : '<span class="title">' + card.label + '</span>';
+    btn.innerHTML = '<span class="flip-inner"><span class="flip-face flip-front">' + (idx + 1) +
+      '</span><span class="flip-face flip-back">' + inner + '</span></span>';
+    btn.dataset.pair = card.pair;
+    matchGrid.appendChild(btn);
+
+    btn.addEventListener('click', function(){
+      if (boardLock || btn.classList.contains('matched') || btn.classList.contains('flipped')) return;
+      btn.classList.add('flipped');
+      if (!firstPick){ firstPick = btn; return; }
+      moves++; movesEl.textContent = moves;
+      if (firstPick.dataset.pair === btn.dataset.pair){
+        firstPick.classList.add('matched');
+        btn.classList.add('matched');
+        revealNote(Number(btn.dataset.pair));
+        firstPick = null;
+        pairsFound++;
+        pairsEl.textContent = pairsFound + ' / 7';
+        if (pairsFound === MENU.length){
+          confetti(26);
+          award('order');
+          markDone(1);
+        }
+      } else {
+        boardLock = true;
+        var a = firstPick; firstPick = null;
+        setTimeout(function(){
+          a.classList.remove('flipped');
+          btn.classList.remove('flipped');
+          boardLock = false;
+        }, 750);
+      }
+    });
+  });
+  if (isDone(1)){
+    Array.prototype.forEach.call(matchGrid.children, function(c){ c.classList.add('matched'); });
+    MENU.forEach(function(_, idx){ revealNote(idx); });
+    pairsFound = MENU.length;
+    pairsEl.textContent = '7 / 7';
+    movesEl.textContent = 'done';
+  }
+
+  /* ---------- GAME 3: punch the tickets ---------- */
+  var TICKETS = [
+    { from:'our kitchen',   to:'wherever the recipe took us', cap:'cooking something up, again' },
+    { from:'nowhere',       to:'nowhere in particular',       cap:'our usual walk' },
+    { from:'home',          to:'downtown Cincinnati',         cap:'the day trip downtown' },
+    { from:'fountain square', to:'one cone each',             cap:'ice cream after all that walking' },
+    { from:'platform A',    to:'platform B (does it matter?)',cap:'the train ride' },
+    { from:'Bellevue Park', to:'Bellevue Park, again',        cap:'once wasn\u2019t enough' },
+    { from:'Calhoun',       to:'wherever you are now',        cap:'still feels like home' }
+  ];
+  var strip = document.getElementById('ticketStrip');
+  var ticketCount = document.getElementById('ticketCount');
+  var ticketReveal = document.getElementById('ticketReveal');
+  var punched = 0;
+
+  TICKETS.forEach(function(t, i){
+    var no = 'NO. 00' + (i + 1);
+    var d = document.createElement('div');
+    d.className = 'memory-ticket';
+    d.innerHTML =
+      '<div class="t-no mono">' + no + '</div>' +
+      '<div class="t-route"><b class="mono">FROM</b> ' + t.from + ' &nbsp; <b class="mono">TO</b> ' + t.to + '</div>' +
+      '<div class="t-cap hand">' + t.cap + '</div>' +
+      '<div class="punch-mark mono">USED</div>' +
+      '<button class="punch-btn" type="button" aria-label="Punch ticket ' + (i + 1) + '"><span class="big">🎫</span><span>punch</span></button>';
+    strip.appendChild(d);
+    d.querySelector('.punch-btn').addEventListener('click', function(){
+      d.classList.add('punched');
+      punched++;
+      ticketCount.textContent = punched + ' / 7';
+      if (punched === TICKETS.length){
+        confetti(24);
+        ticketReveal.classList.add('show');
+        award('tickets');
+        markDone(2);
+      }
+    });
+  });
+  if (isDone(2)){
+    Array.prototype.forEach.call(strip.children, function(c){ c.classList.add('punched'); });
+    punched = TICKETS.length;
+    ticketCount.textContent = '7 / 7';
+    ticketReveal.classList.add('show');
+  }
+
+  /* ---------- GAME 4: the lock ---------- */
+  var QUIZ = [
+    { q:'Which donut is non-negotiable?',        opts:['Boston creme','Glazed','Jelly'],        answer:1, digit:'9' },
+    { q:'Which park was worth doing twice?',     opts:['Bellevue','Eden','Ault'],               answer:0, digit:'1' },
+    { q:'Which street still feels like home?',   opts:['Vine','McMillan','Calhoun'],            answer:2, digit:'7' }
+  ];
+  var quizEl = document.getElementById('quiz');
+  var slots = Array.prototype.slice.call(document.querySelectorAll('.combo-slot'));
+  var envelope = document.getElementById('envelope');
+  var envelopeHint = document.getElementById('envelopeHint');
+  var letterNote = document.getElementById('letterNote');
+  var solved = 0;
+
+  function unlockEnvelope(){
+    envelope.disabled = false;
+    envelopeHint.textContent = '917 — the seal is open, tap the envelope';
+  }
+
+  QUIZ.forEach(function(item, qi){
+    var box = document.createElement('div');
+    box.className = 'q';
+    box.innerHTML = '<p>' + item.q + '</p><div class="q-opts"></div><p class="q-note hand"></p>';
+    var optWrap = box.querySelector('.q-opts');
+    var note = box.querySelector('.q-note');
+    item.opts.forEach(function(text, oi){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'q-opt';
+      b.textContent = text;
+      optWrap.appendChild(b);
+      b.addEventListener('click', function(){
+        if (b.disabled) return;
+        if (oi === item.answer){
+          b.classList.add('right');
+          Array.prototype.forEach.call(optWrap.children, function(c){ c.disabled = true; });
+          note.textContent = 'Correct — digit ' + item.digit + ' is yours.';
+          slots[qi].textContent = item.digit;
+          slots[qi].classList.add('set');
+          solved++;
+          if (solved === QUIZ.length){
+            unlockEnvelope();
+            award('code');
+            markDone(3);
+          }
+        } else {
+          b.classList.add('wrong');
+          b.disabled = true;
+          note.textContent = 'Not that one. Think harder.';
         }
       });
-      updateActiveDayTile();
-    }, { threshold: 0.35 });
-
-    daySections.forEach(section => sectionObserver.observe(section));
-    if (window.addEventListener) window.addEventListener('scroll', updateActiveDayTile, false);
-  } else {
-    document.querySelectorAll('section').forEach(section => section.classList.add('in-view'));
-    updateActiveDayTile();
-    if (window.addEventListener) window.addEventListener('scroll', updateActiveDayTile, false);
-  }
-
-  // Candles
-  const candleButtons = document.querySelectorAll('.candle-btn');
-  const cakeHint = document.getElementById('cakeHint');
-  const wishReveal = document.getElementById('wishReveal');
-  let blownOut = 0;
-
-  candleButtons.forEach(btn => {
-    btn.addEventListener('click', () => {
-      if (btn.classList.contains('out')) return;
-      btn.classList.add('out');
-      btn.disabled = true;
-      blownOut++;
-      const remaining = candleButtons.length - blownOut;
-      cakeHint.textContent = remaining > 0 ? remaining + ' candle' + (remaining === 1 ? '' : 's') + ' left' : 'Wish made.';
-      if (blownOut === candleButtons.length){
-        burstConfetti(26);
-        setTimeout(() => wishReveal.classList.add('show'), 300);
-      }
     });
+    quizEl.appendChild(box);
   });
 
-  // Flip cards
-  document.querySelectorAll('.flip-card').forEach(card => {
-    card.addEventListener('click', () => {
-      const isFlipped = card.classList.toggle('flipped');
-      card.setAttribute('aria-pressed', String(isFlipped));
-      const front = card.querySelector('.flip-front');
-      const back = card.querySelector('.flip-back');
-      if (front && back){
-        front.setAttribute('aria-hidden', String(isFlipped));
-        back.setAttribute('aria-hidden', String(!isFlipped));
-      }
-    });
+  envelope.addEventListener('click', function(){
+    if (envelope.disabled) return;
+    var open = envelope.classList.toggle('open');
+    envelope.setAttribute('aria-expanded', String(open));
+    letterNote.classList.toggle('show', open);
+    if (open){ confetti(16); }
   });
 
-  // Envelope
-  const envelope = document.getElementById('envelope');
-  const letterNote = document.getElementById('letterNote');
-  if (envelope && letterNote){
-    envelope.addEventListener('click', () => {
-      envelope.classList.toggle('open');
-      const isOpen = envelope.classList.contains('open');
-      envelope.setAttribute('aria-expanded', String(isOpen));
-      if (isOpen){
-        burstConfetti(16);
-        setTimeout(() => letterNote.classList.add('show'), 350);
-      } else {
-        letterNote.classList.remove('show');
-      }
+  if (isDone(3)){
+    Array.prototype.forEach.call(quizEl.children, function(box, qi){
+      var opts = box.querySelectorAll('.q-opt');
+      opts[QUIZ[qi].answer].classList.add('right');
+      Array.prototype.forEach.call(opts, function(c){ c.disabled = true; });
+      box.querySelector('.q-note').textContent = 'Already solved.';
+      slots[qi].textContent = QUIZ[qi].digit;
     });
+    solved = QUIZ.length;
+    unlockEnvelope();
   }
+
+  /* ---------- DAY 5: board ---------- */
+  var boardBtn = document.getElementById('boardBtn');
+  var boardStatus = document.getElementById('boardStatus');
+  var boardedStamp = document.getElementById('boardedStamp');
+  var finalNote = document.getElementById('finalNote');
+
+  function boardStatusText(){
+    var missing = STAMPS.filter(function(s){ return s.id !== 'boarded' && !has(s.id); });
+    if (missing.length === 0) return 'Passport complete. You can board.';
+    return missing.length + ' stamp' + (missing.length === 1 ? '' : 's') + ' still missing — go back and finish the earlier days first.';
+  }
+  boardStatus.textContent = boardStatusText();
+
+  boardBtn.addEventListener('click', function(){
+    var missing = STAMPS.filter(function(s){ return s.id !== 'boarded' && !has(s.id); });
+    if (missing.length){
+      boardStatus.textContent = 'Missing: ' + missing.map(function(m){ return m.name; }).join(', ') + '.';
+      return;
+    }
+    boardedStamp.classList.add('show');
+    finalNote.classList.add('show');
+    boardBtn.disabled = true;
+    boardBtn.textContent = 'Boarded';
+    boardStatus.textContent = 'Have the best one yet.';
+    confetti(60);
+    setTimeout(function(){ confetti(40); }, 500);
+    award('boarded');
+    markDone(4);
+  });
+
+  if (isDone(4)){
+    boardedStamp.classList.add('show');
+    finalNote.classList.add('show');
+    boardBtn.disabled = true;
+    boardBtn.textContent = 'Boarded';
+    boardStatus.textContent = 'Have the best one yet.';
+  }
+
+  renderHud();
+})();
 </script>
-
 </body>
 </html>
