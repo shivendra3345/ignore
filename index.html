@@ -2,1006 +2,364 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>One ticket, just for you</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0b1a2b">
+<title>A little snow, just for you</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Work+Sans:wght@400;500;600&family=Space+Mono:wght@400;700&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Work+Sans:wght@400;500;600&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
 <style>
   :root{
-    --teal:#153833;
-    --teal-2:#1E4A43;
-    --paper:#F3E7CE;
-    --paper-soft:#FBF3E1;
-    --rust:#B5482A;
-    --gold:#D9A441;
-    --ink:#22302B;
-    --ink-soft:#4C5C54;
-    --cream-text:#F3E7CE;
-    --cream-text-muted:#A9C0B7;
+    --night:#0b1a2b; --night-2:#13294a; --pine:#1e5a46; --pine-2:#2a7358;
+    --paper:#fbf3e1; --ink:#22302b; --ink-soft:#55655d; --rust:#b5482a; --gold:#e3b04b;
+    --muted:#aebfd3;
   }
-  :root:not([data-theme="light"]){ color-scheme:dark; }
   *{ box-sizing:border-box; }
-  html{ scroll-behavior:smooth; }
+  html{ scroll-behavior:smooth; color-scheme:dark; }
   body{
-    margin:0;
-    background-color:#102b27;
-    background-image:
-      radial-gradient(circle at top left, rgba(217,164,65,0.15), transparent 26%),
-      radial-gradient(circle at 85% 15%, rgba(181,72,42,0.18), transparent 24%),
-      linear-gradient(180deg, #102b27 0%, #153833 42%, #102b27 100%);
-    color:var(--cream-text);
-    font-family:'Work Sans', system-ui, sans-serif;
-    line-height:1.6;
+    margin:0; color:var(--paper); font-family:'Work Sans',system-ui,sans-serif; line-height:1.65;
+    background:linear-gradient(180deg,#07121f 0%,var(--night) 30%,var(--night-2) 70%,#0b1a2b 100%);
     overflow-x:hidden;
   }
-  h1,h2,h3{ font-family:'Fraunces', Georgia, serif; margin:0; font-weight:500; }
-  .hand{ font-family:'Caveat', 'Bradley Hand', cursive; }
-  .mono{ font-family:'Space Mono', ui-monospace, monospace; }
-  .wrap{ max-width:880px; margin:0 auto; padding:0 24px; position:relative; z-index:1; }
-  section{ padding:84px 0; position:relative; }
-  button{ font-family:inherit; cursor:pointer; color:inherit; }
-  a{ color:inherit; }
-  :focus-visible{ outline:3px solid var(--gold); outline-offset:4px; }
-  img,svg{ max-width:100%; }
+  h1,h2{ font-family:'Fraunces',Georgia,serif; font-weight:400; line-height:1.2; margin:0 0 12px; }
+  h2{ font-size:clamp(26px,5.5vw,34px); }
+  .hand{ font-family:'Caveat',cursive; }
+  button{ font:inherit; color:inherit; cursor:pointer; touch-action:manipulation; }
+  :focus-visible{ outline:3px solid var(--gold); outline-offset:3px; }
+  #snow{ position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:5; }
+  section{ padding:72px 20px; text-align:center; max-width:680px; margin:0 auto; }
+  .lead{ color:var(--muted); margin:0 auto; max-width:460px; }
 
-  /* ---------------- HUD ---------------- */
-  .hud{
-    position:fixed; top:14px; left:50%; transform:translateX(-50%); z-index:30;
-    display:flex; align-items:center; gap:12px; padding:8px 10px 8px 16px; border-radius:999px;
-    background:rgba(16,43,39,0.88); border:1px solid rgba(243,231,206,0.18);
-    backdrop-filter:blur(14px); box-shadow:0 16px 36px rgba(0,0,0,0.3);
-    color:var(--paper-soft); font-size:12.5px;
-  }
-  .hud-bar{ width:86px; height:6px; border-radius:999px; background:rgba(243,231,206,0.18); overflow:hidden; }
-  .hud-bar span{ display:block; height:100%; width:0%; background:linear-gradient(90deg,var(--gold),var(--rust)); transition:width .5s ease; }
-  .hud-btn{
-    border:none; border-radius:999px; padding:7px 13px; font-size:12.5px; font-weight:600;
-    background:var(--gold); color:var(--teal); min-height:34px;
-  }
-  .hud-btn:hover{ background:#f0bc56; }
-
-  .toast{
-    position:fixed; left:50%; top:66px; transform:translate(-50%,-14px); z-index:40;
-    background:var(--paper-soft); color:var(--ink); padding:12px 18px; border-radius:16px;
-    border-left:4px solid var(--rust); box-shadow:0 18px 40px rgba(0,0,0,0.3);
-    opacity:0; pointer-events:none; transition:opacity .3s ease, transform .3s ease; max-width:min(92vw,340px);
-  }
-  .toast.show{ opacity:1; transform:translate(-50%,0); }
-  .toast b{ display:block; font-family:'Fraunces',serif; font-size:15px; }
-  .toast small{ color:var(--ink-soft); font-size:12.5px; }
-
-  .confetti-layer{ position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:35; }
-  .confetti-piece{ position:absolute; top:-24px; width:10px; height:18px; border-radius:999px; animation:fall 1500ms ease-in forwards; }
-  @keyframes fall{ to{ transform:translate3d(var(--x,0), 106vh, 0) rotate(var(--r,320deg)); opacity:0; } }
-
-  /* ---------------- PASSPORT ---------------- */
-  .sheet{
-    position:fixed; inset:0; z-index:45; display:none; align-items:center; justify-content:center;
-    background:rgba(10,26,24,0.72); padding:20px; backdrop-filter:blur(4px);
-  }
-  .sheet.open{ display:flex; }
-  .passport{
-    background:linear-gradient(180deg,#f6ead1,#efe0bc); color:var(--ink); border-radius:26px;
-    width:min(460px,100%); max-height:88vh; overflow:auto; padding:28px 26px 22px;
-    box-shadow:0 30px 60px rgba(0,0,0,0.4);
-  }
-  .passport h3{ font-size:22px; }
-  .passport .sub{ color:var(--ink-soft); font-size:14px; margin:4px 0 18px; }
-  .stamp-grid{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
-  @media (max-width:420px){ .stamp-grid{ grid-template-columns:1fr; } }
-  .stamp{
-    border:2px dashed rgba(34,48,43,0.28); border-radius:16px; padding:12px 12px 10px; text-align:center;
-    background:rgba(255,255,255,0.4);
-  }
-  .stamp.earned{ border:2px solid var(--rust); background:rgba(181,72,42,0.08); transform:rotate(-1.5deg); }
-  .stamp .ico{ font-size:22px; filter:grayscale(1); opacity:0.35; }
-  .stamp.earned .ico{ filter:none; opacity:1; }
-  .stamp .nm{ font-family:'Fraunces',serif; font-size:14px; margin-top:4px; }
-  .stamp .ds{ font-size:11.5px; color:var(--ink-soft); line-height:1.35; }
-  .passport-foot{ display:flex; justify-content:space-between; align-items:center; gap:12px; margin-top:18px; }
-  .link-btn{ background:none; border:none; font-size:12.5px; color:var(--ink-soft); text-decoration:underline; padding:8px 0; }
-  .solid-btn{
-    border:none; border-radius:999px; padding:0 20px; min-height:44px; font-weight:600;
-    background:var(--teal); color:var(--paper-soft);
+  .music{
+    position:fixed; right:14px; bottom:calc(14px + env(safe-area-inset-bottom)); z-index:10;
+    border:1px solid rgba(251,243,225,.25); background:rgba(11,26,43,.85); border-radius:999px;
+    padding:10px 16px; font-size:13px; min-height:44px;
   }
 
-  /* ---------------- HERO ---------------- */
-  .hero{
-    min-height:92vh; display:flex; flex-direction:column; align-items:center; justify-content:center;
-    text-align:center; padding:110px 24px 60px; position:relative;
-  }
-  .hero::before{
-    content:''; position:absolute; width:min(78vw,620px); height:min(78vw,620px); border-radius:50%;
-    background:radial-gradient(circle, rgba(243,231,206,0.08), transparent 62%);
-  }
-  .hero > *{ position:relative; z-index:1; }
-  .ticket-code{ font-family:'Space Mono',monospace; font-size:12.5px; letter-spacing:0.08em; color:var(--gold); margin-bottom:20px; }
-  .hero h1{ font-size:clamp(36px,6.5vw,58px); max-width:640px; color:var(--paper-soft); }
-  .hero p{ font-size:17px; color:var(--cream-text-muted); max-width:470px; margin:18px auto 0; }
-  .hero-actions{ display:flex; gap:14px; flex-wrap:wrap; justify-content:center; margin-top:26px; }
-  .hero-btn,.ghost-link{
-    min-height:48px; display:inline-flex; align-items:center; justify-content:center; padding:0 20px;
-    border-radius:999px; text-decoration:none; transition:transform .2s ease, background .2s ease;
-  }
-  .hero-btn{ border:none; background:linear-gradient(135deg,var(--gold),#f0bc56); color:var(--teal); font-weight:600; box-shadow:0 14px 28px rgba(217,164,65,0.28); }
-  .hero-btn:disabled{ opacity:0.5; cursor:not-allowed; box-shadow:none; }
-  .hero-btn:not(:disabled):hover,.ghost-link:hover{ transform:translateY(-2px); }
-  .ghost-link{ border:1px solid rgba(243,231,206,0.22); background:rgba(243,231,206,0.06); color:var(--paper-soft); font-size:14px; }
-
-  .calendar-strip{ display:flex; gap:10px; margin-top:34px; flex-wrap:wrap; justify-content:center; }
-  .cal-tile{
-    width:66px; height:82px; background:linear-gradient(180deg,var(--paper-soft),var(--paper));
-    border:1px dashed var(--ink-soft); border-radius:18px; color:var(--ink);
-    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
-    transition:transform .2s, box-shadow .2s; box-shadow:0 8px 20px rgba(0,0,0,0.08); position:relative;
-  }
-  .cal-date{ font-family:'Space Mono',monospace; font-size:14px; }
-  .cal-icon{ font-size:19px; }
-  .cal-status{ font-family:'Caveat',cursive; font-size:13px; color:var(--ink-soft); height:15px; }
-  .cal-tile.locked{ opacity:0.4; cursor:default; background:var(--teal-2); border-color:var(--cream-text-muted); color:var(--cream-text-muted); }
-  .cal-tile.locked .cal-status{ color:var(--cream-text-muted); }
-  .cal-tile.unlocked{ border:1px solid var(--rust); cursor:pointer; }
-  .cal-tile.unlocked:hover{ transform:translateY(-3px); box-shadow:0 14px 24px rgba(0,0,0,0.16); }
-  .cal-tile.is-today{ box-shadow:0 0 0 2px var(--gold),0 16px 30px rgba(217,164,65,0.2); }
-  .cal-tile.cleared::after{
-    content:'✓'; position:absolute; top:-7px; right:-7px; width:22px; height:22px; border-radius:50%;
-    background:var(--rust); color:var(--paper-soft); font-size:12px; display:flex; align-items:center; justify-content:center;
-  }
-  .perf-line{ width:100%; max-width:400px; height:1px; margin:34px auto 0; background-image:repeating-linear-gradient(90deg,var(--cream-text-muted) 0 6px,transparent 6px 12px); opacity:0.5; }
-
-  /* ---------------- CARD SHELL ---------------- */
-  .card-section{ display:flex; justify-content:center; }
-  .ticket-card{
-    background:linear-gradient(180deg,#f6ead1 0%,#efe0bc 100%); color:var(--ink);
-    max-width:640px; width:100%; margin:0 auto; padding:40px 40px 36px; border-radius:30px;
-    box-shadow:0 18px 44px rgba(0,0,0,0.24); border:1px solid rgba(34,48,43,0.12); position:relative;
-  }
-  .ticket-card h2{ font-size:28px; margin-bottom:6px; }
-  .ticket-card .sub{ color:var(--ink-soft); font-size:15px; margin:0 0 8px; }
-  .day-badge{ font-family:'Space Mono',monospace; font-size:11px; color:var(--rust); margin-bottom:10px; }
-  section.is-locked .day-gate{ display:none; }
-  .day-locked{ display:none; }
-  section.is-locked .day-locked{ display:flex; justify-content:center; }
-  .lock-card{
-    max-width:340px; width:100%; padding:34px 28px; text-align:center;
-    background:rgba(30,74,67,0.9); border:1px dashed var(--cream-text-muted); border-radius:24px;
-  }
-  .lock-card .lock-icon{ font-size:24px; }
-  .lock-card p{ margin:8px 0 0; color:var(--cream-text-muted); font-size:14.5px; }
-  .scorebar{
-    display:flex; gap:14px; flex-wrap:wrap; align-items:center; justify-content:center;
-    font-family:'Space Mono',monospace; font-size:12px; color:var(--ink-soft); margin-top:16px;
-  }
-  .scorebar b{ color:var(--rust); font-weight:700; }
-
-  /* ---------------- DAY 1: CANDLE RUSH ---------------- */
-  .cake-section .ticket-card{ text-align:center; }
-  .cake-stage{ display:flex; flex-direction:column; align-items:center; margin-top:18px; }
-  .candles{ display:flex; gap:18px; margin-bottom:-6px; z-index:2; position:relative; }
-  .candle-btn{ background:none; border:none; padding:8px 6px 0; width:34px; display:flex; flex-direction:column; align-items:center; touch-action:manipulation; }
-  .flame{
-    display:block; width:10px; height:16px; border-radius:50% 50% 50% 50% / 60% 60% 40% 40%;
-    background:radial-gradient(circle at 50% 30%,#FFE9A8,var(--gold) 55%,var(--rust) 100%);
-    margin-bottom:2px; transition:opacity .2s, transform .2s; animation:flicker 1.6s ease-in-out infinite;
-  }
-  @keyframes flicker{ 0%,100%{ transform:scaleY(1) rotate(-1deg);} 50%{ transform:scaleY(1.1) rotate(2deg);} }
-  .candle-btn.out .flame{ opacity:0; transform:scale(0.3); animation:none; }
-  .candle-btn.relit .flame{ animation:pop .35s ease, flicker 1.6s ease-in-out infinite .35s; }
-  @keyframes pop{ from{ transform:scale(0.2);} to{ transform:scale(1);} }
-  .candle-stick{ display:block; width:6px; height:32px; background:linear-gradient(var(--paper-soft),#DCC9A0); border:1px solid rgba(34,48,43,0.25); }
-  .cake-svg{ width:min(320px,78vw); height:auto; }
-  .cake-hint{ font-size:14px; color:var(--ink-soft); margin-top:16px; min-height:22px; }
-  .reveal{
-    max-width:440px; margin:26px auto 0; padding:22px 26px; background:var(--paper-soft);
-    border-left:3px solid var(--rust); text-align:left; display:none;
-  }
-  .reveal.show{ display:block; animation:rise .5s ease; }
-  @keyframes rise{ from{ opacity:0; transform:translateY(12px);} to{ opacity:1; transform:none;} }
-  .reveal p{ font-size:16px; margin:0; }
-  .reveal .sign{ display:block; margin-top:10px; font-family:'Caveat',cursive; font-size:19px; color:var(--rust); }
-
-  /* ---------------- DAY 2: MEMORY MATCH ---------------- */
-  .menu-section .ticket-card{ max-width:780px; }
-  .match-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:20px; }
-  @media (max-width:620px){ .match-grid{ grid-template-columns:repeat(3,1fr); gap:9px; } }
-  .flip-card{ perspective:900px; padding:0; border:none; background:none; width:100%; height:112px; touch-action:manipulation; }
-  @media (min-width:621px){ .flip-card{ height:132px; } }
-  .flip-inner{ display:block; position:relative; width:100%; height:100%; transition:transform .5s; transform-style:preserve-3d; }
-  .flip-card.flipped .flip-inner{ transform:rotateY(180deg); }
-  .flip-card.matched .flip-inner{ transform:rotateY(180deg); }
-  .flip-card.matched .flip-back{ background:linear-gradient(180deg,var(--rust),#8f3720); }
-  .flip-face{
-    position:absolute; inset:0; backface-visibility:hidden; border-radius:16px;
-    display:flex; flex-direction:column; align-items:center; justify-content:center; padding:8px; text-align:center;
-    border:1px solid rgba(34,48,43,0.18); box-shadow:0 8px 18px rgba(0,0,0,0.1);
-  }
-  .flip-front{ background:linear-gradient(145deg,#1E4A43,#12342f); color:var(--gold); font-family:'Space Mono',monospace; font-size:12px; }
-  .flip-back{ transform:rotateY(180deg); background:linear-gradient(180deg,#fff7e9,var(--paper-soft)); color:var(--ink); }
-  .flip-back .icon{ font-size:26px; }
-  .flip-back .title{ font-family:'Fraunces',serif; font-size:12.5px; line-height:1.25; }
-  .flip-card.matched .flip-back{ color:var(--paper-soft); }
-  .found-list{ margin-top:22px; display:grid; gap:10px; }
-  .found-item{
-    background:var(--paper-soft); border-left:3px solid var(--rust); padding:10px 14px; font-size:14px;
-    animation:rise .45s ease;
-  }
-  .found-item b{ font-family:'Fraunces',serif; font-weight:500; }
-
-  /* ---------------- DAY 3: PUNCH THE TICKETS ---------------- */
-  .ticket-strip{ display:flex; gap:20px; overflow-x:auto; padding:22px 4px 14px; scroll-snap-type:x mandatory; }
-  .memory-ticket{
-    flex:0 0 245px; scroll-snap-align:center; background:linear-gradient(180deg,#fff8eb,var(--paper-soft));
-    padding:16px 18px 18px; border:1px solid rgba(34,48,43,0.15); border-radius:22px; position:relative;
-    box-shadow:0 12px 28px rgba(0,0,0,0.08); text-align:left; color:var(--ink); width:100%;
-  }
-  .memory-ticket::before,.memory-ticket::after{
-    content:''; position:absolute; top:50%; transform:translateY(-50%); width:14px; height:14px;
-    border-radius:50%; background:var(--teal);
-  }
-  .memory-ticket::before{ left:-7px; }
-  .memory-ticket::after{ right:-7px; }
-  .t-no{ font-family:'Space Mono',monospace; font-size:10.5px; color:var(--rust); margin-bottom:10px; }
-  .t-route{ font-size:13px; margin-bottom:4px; }
-  .t-route b{ font-family:'Space Mono',monospace; font-weight:400; }
-  .t-cap{ font-family:'Caveat',cursive; font-size:18px; margin-top:10px; border-top:1px dashed rgba(34,48,43,0.25); padding-top:8px; min-height:34px; color:rgba(34,48,43,0.25); }
-  .memory-ticket.punched .t-cap{ color:var(--ink); animation:rise .4s ease; }
-  .punch-btn{
-    position:absolute; inset:0; border:none; border-radius:22px; background:rgba(21,56,51,0.93);
-    color:var(--paper-soft); font-family:'Space Mono',monospace; font-size:12px; letter-spacing:0.06em;
-    display:flex; align-items:center; justify-content:center; flex-direction:column; gap:6px;
-  }
-  .punch-btn .big{ font-size:22px; }
-  .memory-ticket.punched .punch-btn{ display:none; }
-  .memory-ticket.punched::before,.memory-ticket.punched::after{ box-shadow:inset 0 0 0 2px var(--rust); }
-  .punch-mark{
-    position:absolute; top:10px; right:14px; font-family:'Space Mono',monospace; font-size:10px;
-    color:var(--rust); border:1.5px solid var(--rust); border-radius:6px; padding:2px 6px; transform:rotate(-8deg); display:none;
-  }
-  .memory-ticket.punched .punch-mark{ display:block; animation:pop .3s ease; }
-
-  /* ---------------- DAY 4: THE LOCK ---------------- */
-  .letter-section .ticket-card{ text-align:center; }
-  .quiz{ display:grid; gap:16px; margin-top:20px; text-align:left; }
-  .q{ background:var(--paper-soft); border-radius:18px; padding:16px 18px; border:1px solid rgba(34,48,43,0.14); }
-  .q p{ margin:0 0 12px; font-size:15px; }
-  .q-opts{ display:flex; gap:8px; flex-wrap:wrap; }
-  .q-opt{
-    border:1px solid rgba(34,48,43,0.28); background:#fff8eb; border-radius:999px; padding:8px 15px;
-    font-size:13.5px; min-height:40px;
-  }
-  .q-opt:hover:not(:disabled){ border-color:var(--rust); }
-  .q-opt.wrong{ opacity:0.4; text-decoration:line-through; cursor:default; }
-  .q-opt.right{ background:var(--rust); color:var(--paper-soft); border-color:var(--rust); cursor:default; }
-  .q-note{ font-family:'Caveat',cursive; font-size:17px; color:var(--rust); margin:10px 0 0; min-height:22px; }
-  .combo{ display:flex; gap:10px; justify-content:center; margin:24px 0 6px; }
-  .combo-slot{
-    width:52px; height:64px; border-radius:12px; background:linear-gradient(180deg,#1E4A43,#12342f);
-    color:var(--gold); font-family:'Space Mono',monospace; font-size:24px;
-    display:flex; align-items:center; justify-content:center; box-shadow:inset 0 0 0 1px rgba(243,231,206,0.15);
-  }
-  .combo-slot.set{ animation:pop .3s ease; }
-  .envelope{
-    width:min(300px,78vw); margin:18px auto 0; position:relative; height:190px; background:none; border:none; padding:0;
-    transition:transform .25s ease;
-  }
-  .envelope:not(:disabled):hover{ transform:translateY(-3px) rotate(-1deg); }
-  .envelope:disabled{ opacity:0.55; cursor:not-allowed; }
-  .envelope-body{ position:absolute; inset:0; background:var(--paper-soft); border:1px solid rgba(34,48,43,0.2); border-radius:6px; }
-  .envelope-flap{
-    position:absolute; top:0; left:0; right:0; height:95px; background:#E4D2A5; border:1px solid rgba(34,48,43,0.2);
-    clip-path:polygon(0 0,100% 0,50% 100%); transform-origin:top; transition:transform .5s; z-index:3;
-  }
-  .envelope.open .envelope-flap{ transform:rotateX(180deg); }
-  .envelope-seal{
-    position:absolute; top:74px; left:50%; transform:translateX(-50%); width:34px; height:34px; border-radius:50%;
-    background:var(--rust); color:var(--paper); display:flex; align-items:center; justify-content:center;
-    font-family:'Fraunces',serif; font-size:15px; z-index:4; transition:opacity .3s;
-  }
-  .envelope.open .envelope-seal{ opacity:0; }
-  .letter-note{
-    max-width:460px; margin:24px auto 0; background:linear-gradient(180deg,#fff8eb,var(--paper-soft));
-    border-left:3px solid var(--rust); padding:26px 30px; text-align:left; border-radius:0 22px 22px 0; display:none;
-  }
-  .letter-note.show{ display:block; animation:rise .5s ease; }
-  .letter-note p{ font-size:15.5px; margin:0 0 14px; }
-  .letter-note .sign{ display:block; margin-top:16px; font-family:'Caveat',cursive; font-size:21px; color:var(--rust); }
-  .envelope-hint{ margin-top:14px; font-family:'Caveat',cursive; font-size:17px; color:var(--ink-soft); }
-
-  /* ---------------- DAY 5: FINAL ---------------- */
-  .closing .ticket-card{ text-align:left; }
-  .boarding-pass{
-    margin-top:22px; background:linear-gradient(135deg,#12342f,#1a4740); color:var(--cream-text);
-    padding:24px 26px; border-radius:24px; position:relative; overflow:hidden;
-    box-shadow:inset 0 0 0 1px rgba(243,231,206,0.08);
-  }
-  .bp-tag{ font-family:'Space Mono',monospace; font-size:10px; letter-spacing:0.1em; color:var(--gold); }
-  .bp-row{ display:flex; justify-content:space-between; gap:16px; margin-bottom:14px; flex-wrap:wrap; }
-  .bp-field{ font-family:'Space Mono',monospace; font-size:11px; color:var(--cream-text-muted); margin-bottom:3px; }
-  .bp-value{ font-family:'Fraunces',serif; font-size:16px; }
-  .bp-note{ font-size:14.5px; color:var(--cream-text-muted); margin-top:10px; border-top:1px dashed rgba(243,231,206,0.25); padding-top:14px; }
-  .boarded-stamp{
-    position:absolute; top:34%; right:8%; border:3px solid var(--rust); color:var(--rust);
-    font-family:'Space Mono',monospace; font-weight:700; font-size:20px; padding:6px 12px; border-radius:8px;
-    transform:rotate(-14deg) scale(2); opacity:0; transition:opacity .3s ease, transform .4s ease;
-  }
-  .boarded-stamp.show{ opacity:1; transform:rotate(-14deg) scale(1); }
-  .board-btn{
-    border:none; border-radius:999px; min-height:50px; padding:0 26px; margin-top:22px; font-weight:600; font-size:15px;
-    background:linear-gradient(135deg,var(--gold),#f0bc56); color:var(--teal); box-shadow:0 14px 28px rgba(217,164,65,0.25);
-  }
-  .closing-sign{ display:block; margin-top:20px; font-family:'Caveat',cursive; font-size:20px; color:var(--rust); }
-  .final-note{ display:none; margin-top:18px; }
-  .final-note.show{ display:block; animation:rise .5s ease; }
-
-  @media (max-width:640px){
-    section{ padding:64px 0; }
-    .hud{ top:10px; width:calc(100% - 24px); justify-content:space-between; }
-    .ticket-card{ padding:30px 22px 26px; border-radius:24px; }
-    .hero-actions{ flex-direction:column; align-items:stretch; width:min(100%,320px); }
-    .hero-btn,.ghost-link{ width:100%; }
-    .combo-slot{ width:46px; height:58px; font-size:21px; }
+  .hero{ min-height:100vh; min-height:100svh; display:flex; flex-direction:column; justify-content:center; align-items:center; }
+  .moon{ width:64px; height:64px; border-radius:50%; background:#f6ead1; box-shadow:0 0 50px 14px rgba(246,234,209,.22); margin-bottom:28px; }
+  .hero .small{ color:var(--gold); letter-spacing:.14em; text-transform:uppercase; font-size:12px; margin-bottom:12px; }
+  .hero h1{ font-size:clamp(42px,11vw,72px); }
+  .clocks{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:30px; width:100%; max-width:380px; }
+  .clock{ border:1px dashed rgba(251,243,225,.3); border-radius:18px; padding:12px 8px; }
+  .clock b{ display:block; font-family:'Fraunces',serif; font-weight:400; font-size:26px; }
+  .clock span{ font-size:12.5px; color:var(--muted); }
+  .btn{
+    display:inline-block; border:none; border-radius:999px; min-height:50px; padding:12px 26px; margin-top:30px;
+    background:linear-gradient(135deg,var(--gold),#f4c86a); color:#1b2a22; font-weight:600; text-decoration:none;
   }
 
-  @media (prefers-reduced-motion: reduce){
+  /* tree */
+  .tree{ position:relative; width:min(100%,380px); aspect-ratio:380/440; margin:28px auto 0; }
+  .tree svg{ width:100%; height:100%; display:block; }
+  .orn{
+    position:absolute; width:13%; aspect-ratio:1; transform:translate(-50%,-50%); border-radius:50%;
+    border:2px solid rgba(251,243,225,.35); background:#173c31; display:flex; align-items:center; justify-content:center;
+    font-size:clamp(17px,5.5vw,22px); padding:0; transition:transform .25s, box-shadow .25s, background .25s;
+  }
+  .orn.lit{ background:var(--paper); border-color:var(--gold); box-shadow:0 0 20px 6px rgba(227,176,75,.55); }
+  .orn:hover{ transform:translate(-50%,-50%) scale(1.1); }
+  .star{ position:absolute; left:50%; top:7%; transform:translate(-50%,-50%); font-size:42px; color:#55684f; transition:color .6s, text-shadow .6s; }
+  .tree.done .star{ color:#ffe08a; text-shadow:0 0 18px #ffd45c,0 0 46px #ffb52e; }
+  .memory{
+    background:var(--paper); color:var(--ink); border-radius:22px; padding:22px 24px; margin:22px auto 0;
+    max-width:440px; min-height:132px; display:flex; flex-direction:column; justify-content:center;
+  }
+  .memory b{ font-family:'Fraunces',serif; font-weight:600; font-size:19px; }
+  .memory p{ margin:6px 0 0; }
+  .count{ color:var(--muted); font-size:13.5px; margin-top:14px; }
+
+  /* letter */
+  .letter{
+    background:linear-gradient(180deg,#fffaf0,var(--paper)); color:var(--ink); border-radius:26px;
+    padding:36px 28px; text-align:left; margin-top:24px; box-shadow:0 24px 60px rgba(0,0,0,.35);
+  }
+  .letter p{ margin:0 0 16px; }
+  .letter .sign{ display:block; font-family:'Caveat',cursive; font-size:25px; color:var(--rust); }
+
+  /* plan */
+  .plan{ list-style:none; padding:0; margin:26px auto 0; max-width:420px; text-align:left; display:grid; gap:10px; }
+  .plan label{
+    display:flex; gap:12px; align-items:center; border:1px solid rgba(251,243,225,.2); border-radius:14px;
+    padding:13px 16px; cursor:pointer; background:rgba(251,243,225,.05);
+  }
+  .plan input{ width:20px; height:20px; accent-color:var(--gold); flex:none; }
+  .plan input:checked + span{ text-decoration:line-through; color:var(--muted); }
+  .breathe{ margin-top:44px; }
+  .circle{
+    width:150px; height:150px; margin:30px auto 18px; border-radius:50%; transform:scale(.7);
+    background:radial-gradient(circle,rgba(227,176,75,.6),rgba(42,115,88,.55)); box-shadow:0 0 40px rgba(227,176,75,.25);
+  }
+  .ghost{ border:1px solid rgba(251,243,225,.3); background:none; border-radius:999px; min-height:46px; padding:8px 22px; }
+
+  /* gift */
+  .gift{ border:none; background:none; padding:0; margin:28px auto 0; display:block; width:170px; }
+  .gift svg{ width:100%; display:block; overflow:visible; }
+  .gift .lid{ transition:transform .6s cubic-bezier(.3,1.6,.5,1); }
+  .gift.open .lid{ transform:translateY(-34px) rotate(-10deg); }
+  .gift.shake{ animation:shake .5s; }
+  @keyframes shake{ 20%,60%{ transform:rotate(-7deg);} 40%,80%{ transform:rotate(7deg);} }
+  .gift-hint{ min-height:28px; font-size:21px; color:var(--gold); margin-top:14px; }
+  #inside{ display:none; }
+  #inside.show{ display:block; animation:rise .7s ease both; }
+  @keyframes rise{ from{ opacity:0; transform:translateY(16px);} to{ opacity:1; transform:none;} }
+  .coupon{
+    margin-top:18px; border:2px dashed var(--gold); border-radius:20px; padding:22px; text-align:center;
+  }
+  .coupon .hand{ font-size:26px; color:var(--gold); display:block; }
+  footer{ text-align:center; padding:30px 20px 100px; color:var(--muted); font-size:13px; }
+
+  @media (prefers-reduced-motion:reduce){
     html{ scroll-behavior:auto; }
-    *,*::before,*::after{ animation:none !important; transition:none !important; }
+    *{ animation:none !important; transition:none !important; }
   }
 </style>
 </head>
-<body data-birthday-year="2026" data-birthday-month="9">
-
-<div class="hud">
-  <span class="mono" id="hudCount">0 / 6 stamps</span>
-  <span class="hud-bar"><span id="hudFill"></span></span>
-  <button class="hud-btn" id="openPassport" type="button">Passport</button>
-</div>
-
-<div class="toast" id="toast" role="status" aria-live="polite"><b id="toastTitle"></b><small id="toastBody"></small></div>
-<div class="confetti-layer" id="confettiLayer" aria-hidden="true"></div>
-
-<div class="sheet" id="passportSheet" role="dialog" aria-modal="true" aria-labelledby="passportTitle">
-  <div class="passport">
-    <h3 id="passportTitle">Your passport</h3>
-    <p class="sub">Six stamps to collect. One per day, earned by playing.</p>
-    <div class="stamp-grid" id="stampGrid"></div>
-    <div class="passport-foot">
-      <button class="link-btn" id="resetProgress" type="button">Start over</button>
-      <button class="solid-btn" id="closePassport" type="button">Close</button>
-    </div>
-  </div>
-</div>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<button class="music" id="music" type="button" aria-pressed="false">♪ play music</button>
 
 <section class="hero">
-  <div class="ticket-code mono">TICKET NO. 09-17 &middot; ONE PASSENGER</div>
-  <h1>One ticket, just for you.</h1>
-  <p>Five days, five little games. Win each one and you get a stamp. Collect all six and the last page opens on the 17th.</p>
-  <div class="hero-actions">
-    <button class="hero-btn" id="jumpToToday" type="button">Play the newest one</button>
-    <a class="ghost-link mono" href="?preview=all">peek at every day</a>
+  <div class="moon" aria-hidden="true"></div>
+  <div class="small">From Cincinnati to Chandigarh</div>
+  <h1>Merry Christmas</h1>
+  <p class="lead">You're busy, I know. So this is small: a few minutes, a little snow, and then back to being brilliant.</p>
+  <div class="clocks">
+    <div class="clock"><b id="timeCin">--:--</b><span>Cincinnati, where I am</span></div>
+    <div class="clock"><b id="timeChd">--:--</b><span>Chandigarh, where you are</span></div>
   </div>
-  <div class="calendar-strip" id="calendarStrip">
-    <button class="cal-tile" data-day="0" data-target="#cake" aria-label="September 13: candle game"><span class="cal-date mono">13</span><span class="cal-icon">🕯️</span><span class="cal-status"></span></button>
-    <button class="cal-tile" data-day="1" data-target="#menu" aria-label="September 14: matching game"><span class="cal-date mono">14</span><span class="cal-icon">🍩</span><span class="cal-status"></span></button>
-    <button class="cal-tile" data-day="2" data-target="#tickets" aria-label="September 15: ticket punching"><span class="cal-date mono">15</span><span class="cal-icon">🎫</span><span class="cal-status"></span></button>
-    <button class="cal-tile" data-day="3" data-target="#letter" aria-label="September 16: the locked letter"><span class="cal-date mono">16</span><span class="cal-icon">✉️</span><span class="cal-status"></span></button>
-    <button class="cal-tile" data-day="4" data-target="#closing" aria-label="September 17: the last page"><span class="cal-date mono">17</span><span class="cal-icon">🎂</span><span class="cal-status"></span></button>
-  </div>
-  <div class="perf-line"></div>
+  <a class="btn" href="#treeSection">Light up our tree</a>
 </section>
 
-<!-- DAY 1 -->
-<section class="cake-section card-section" id="cake" data-day="0">
-  <div class="wrap">
-    <div class="ticket-card day-gate">
-      <div class="day-badge mono">SEP 13 &middot; GAME ONE</div>
-      <h2>Blow them all out at once</h2>
-      <p class="sub">Tap a candle and it goes out — but these ones relight. Get all five dark at the same time.</p>
-      <div class="cake-stage">
-        <div class="candles" id="candles">
-          <button class="candle-btn" data-i="0" aria-label="Blow out candle 1"><span class="flame"></span><span class="candle-stick"></span></button>
-          <button class="candle-btn" data-i="1" aria-label="Blow out candle 2"><span class="flame"></span><span class="candle-stick"></span></button>
-          <button class="candle-btn" data-i="2" aria-label="Blow out candle 3"><span class="flame"></span><span class="candle-stick"></span></button>
-          <button class="candle-btn" data-i="3" aria-label="Blow out candle 4"><span class="flame"></span><span class="candle-stick"></span></button>
-          <button class="candle-btn" data-i="4" aria-label="Blow out candle 5"><span class="flame"></span><span class="candle-stick"></span></button>
-        </div>
-        <svg class="cake-svg" viewBox="0 0 300 150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A two-tier birthday cake">
-          <rect x="40" y="90" width="220" height="50" rx="6" fill="#FBF3E1" stroke="#22302B" stroke-opacity="0.2"/>
-          <rect x="40" y="90" width="220" height="14" fill="#D9A441" opacity="0.55"/>
-          <rect x="55" y="60" width="190" height="34" rx="6" fill="#FBF3E1" stroke="#22302B" stroke-opacity="0.2"/>
-          <rect x="55" y="60" width="190" height="12" fill="#B5482A" opacity="0.4"/>
-          <circle cx="90" cy="88" r="4" fill="#153833"/>
-          <circle cx="130" cy="88" r="4" fill="#B5482A"/>
-          <circle cx="170" cy="88" r="4" fill="#D9A441"/>
-          <circle cx="210" cy="88" r="4" fill="#153833"/>
-        </svg>
-        <p class="cake-hint" id="cakeHint">5 still lit</p>
-        <div class="scorebar"><span>tries <b id="candleTries">0</b></span><span>best time <b id="candleBest">—</b></span></div>
-        <div class="reveal" id="wishReveal">
-          <p>I wished for a lot more days like the ones we've already had — cooking something up, walking nowhere in particular, and talking about everything.</p>
-          <span class="sign hand">Happy birthday. I mean every word.</span>
-        </div>
-      </div>
-    </div>
-    <div class="day-locked"><div class="lock-card"><div class="lock-icon">🔒</div><p>This one opens on Sep 13.</p></div></div>
+<section id="treeSection">
+  <h2>Our tree</h2>
+  <p class="lead">February to July 2026. Tap each ornament to light it.</p>
+  <div class="tree" id="tree">
+    <svg viewBox="0 0 380 440" aria-hidden="true">
+      <rect x="168" y="380" width="44" height="46" rx="6" fill="#6b4226"/>
+      <path d="M190 40 L275 160 H105 Z" fill="#2a7358"/>
+      <path d="M190 105 L320 275 H60 Z" fill="#24664f"/>
+      <path d="M190 185 L360 392 H20 Z" fill="#1e5a46"/>
+      <path d="M135 150 Q190 185 252 138 M100 252 Q200 300 285 232 M62 357 Q190 405 318 344" fill="none" stroke="#e3b04b" stroke-opacity=".45" stroke-width="3" stroke-dasharray="1 9" stroke-linecap="round"/>
+    </svg>
+    <span class="star" aria-hidden="true">★</span>
+  </div>
+  <div class="memory" id="memory" aria-live="polite">
+    <b>Seven ornaments, seven little days</b>
+    <p>Light them all and the star comes on.</p>
+  </div>
+  <p class="count" id="count">0 of 7 lit</p>
+</section>
+
+<section>
+  <h2>A letter</h2>
+  <div class="letter">
+    <p>Merry Christmas.</p>
+    <p>The months you were in Cincinnati were some of my best. Nothing grand: a walk, a bit of shopping, an ice cream, and talking the whole way. I didn't know then how much I'd miss ordinary afternoons.</p>
+    <p>Right now you're in Chandigarh, working hard for your career, and I'm here, missing my family and my kids, and missing you too.</p>
+    <p>Something I want you to know: you inspire me. The way you stay calm, think things through, and have a plan for the day. I try to do the same, and I do better because of it.</p>
+    <p>So on the 26th, when it feels like a lot, remember that the calm you gave other people is yours too.</p>
+    <span class="sign">Cheering for you, always. S</span>
   </div>
 </section>
 
-<!-- DAY 2 -->
-<section class="menu-section card-section" id="menu" data-day="1">
-  <div class="wrap">
-    <div class="ticket-card day-gate">
-      <div class="day-badge mono">SEP 14 &middot; GAME TWO</div>
-      <h2>Match her usual order</h2>
-      <p class="sub">Every picture has a name hiding somewhere. Pair them all up.</p>
-      <div class="match-grid" id="matchGrid"></div>
-      <div class="scorebar"><span>pairs <b id="matchPairs">0 / 7</b></span><span>flips <b id="matchMoves">0</b></span></div>
-      <div class="found-list" id="foundList"></div>
-    </div>
-    <div class="day-locked"><div class="lock-card"><div class="lock-icon">🔒</div><p>This one opens on Sep 14.</p></div></div>
+<section>
+  <h2>For the 26th</h2>
+  <p class="lead">You like a plan, so here is one. Tick them off.</p>
+  <ul class="plan" id="plan">
+    <li><label><input type="checkbox"><span>Admit card and ID, packed the night before</span></label></li>
+    <li><label><input type="checkbox"><span>Know the route, leave early</span></label></li>
+    <li><label><input type="checkbox"><span>Two alarms set</span></label></li>
+    <li><label><input type="checkbox"><span>Sleep, not one more chapter</span></label></li>
+    <li><label><input type="checkbox"><span>Eat something before you go</span></label></li>
+    <li><label><input type="checkbox"><span>One slow breath before question one</span></label></li>
+  </ul>
+  <div class="breathe">
+    <p class="lead">Feeling rushed? Breathe with this for a minute.</p>
+    <div class="circle" id="circle" aria-hidden="true"></div>
+    <p id="breathText" aria-live="polite">In 4, hold 4, out 6</p>
+    <button class="ghost" id="breatheBtn" type="button">Start</button>
   </div>
 </section>
 
-<!-- DAY 3 -->
-<section class="tickets-section card-section" id="tickets" data-day="2">
-  <div class="wrap">
-    <div class="ticket-card day-gate">
-      <div class="day-badge mono">SEP 15 &middot; GAME THREE</div>
-      <h2>Punch every ticket</h2>
-      <p class="sub">Seven stubs we never threw away. Punch one to see where it went.</p>
-      <div class="ticket-strip" id="ticketStrip"></div>
-      <div class="scorebar"><span>punched <b id="ticketCount">0 / 7</b></span><span>scroll sideways for more →</span></div>
-      <div class="reveal" id="ticketReveal">
-        <p>There's one stub left blank in there on purpose. Whatever we do next goes on that one.</p>
-        <span class="sign hand">Your pick this time.</span>
-      </div>
+<section>
+  <h2>One present under the tree</h2>
+  <p class="lead">The tag says: do not open until the 26th.</p>
+  <button class="gift" id="gift" type="button" aria-label="Open the present">
+    <svg viewBox="0 0 170 170" aria-hidden="true">
+      <rect x="20" y="68" width="130" height="92" rx="6" fill="#b5482a"/>
+      <rect x="74" y="68" width="22" height="92" fill="#e3b04b"/>
+      <g class="lid">
+        <rect x="10" y="46" width="150" height="28" rx="6" fill="#c9573a"/>
+        <rect x="74" y="46" width="22" height="28" fill="#f4c86a"/>
+        <path d="M85 46 C60 8 30 26 55 45 Z M85 46 C110 8 140 26 115 45 Z" fill="#f4c86a"/>
+      </g>
+    </svg>
+  </button>
+  <p class="gift-hint hand" id="giftHint" aria-live="polite"></p>
+  <div id="inside">
+    <div class="letter">
+      <p>Good morning. It's the day.</p>
+      <p>You've done the work. You don't need to know everything, you only need to take the next question calmly, the way you take everything else.</p>
+      <p>If one looks strange, leave it and come back. One hard question doesn't decide the paper.</p>
+      <p>Whatever the result says later, I'm already proud of you for how you showed up.</p>
+      <span class="sign">All the best. Go well. S</span>
     </div>
-    <div class="day-locked"><div class="lock-card"><div class="lock-icon">🔒</div><p>This one opens on Sep 15.</p></div></div>
+    <div class="coupon">
+      <span class="hand">Gift voucher</span>
+      Good for one long walk, one glazed donut and one ice cream, on me.<br>
+      No expiry. Redeem when we next meet.
+    </div>
+    <p class="lead" style="margin-top:22px">And when the exam is over, call me. I want to hear all of it.</p>
   </div>
 </section>
 
-<!-- DAY 4 -->
-<section class="letter-section card-section" id="letter" data-day="3">
-  <div class="wrap">
-    <div class="ticket-card day-gate">
-      <div class="day-badge mono">SEP 16 &middot; GAME FOUR</div>
-      <h2>The letter is locked</h2>
-      <p class="sub">Three questions only you can answer. Each right answer gives you a digit.</p>
-      <div class="quiz" id="quiz"></div>
-      <div class="combo" id="combo" aria-label="Unlock code">
-        <div class="combo-slot" data-slot="0">?</div>
-        <div class="combo-slot" data-slot="1">?</div>
-        <div class="combo-slot" data-slot="2">?</div>
-      </div>
-      <button class="envelope" id="envelope" type="button" aria-controls="letterNote" aria-expanded="false" aria-label="Open the letter" disabled>
-        <span class="envelope-body"></span>
-        <span class="envelope-flap"></span>
-        <span class="envelope-seal">S</span>
-      </button>
-      <p class="envelope-hint" id="envelopeHint">the seal breaks once the code is complete</p>
-      <div class="letter-note" id="letterNote">
-        <p>I don't say this enough, so I'm saying it here instead: when you were still around, those long conversations we'd have almost every day were one of my favorite parts of being here. I haven't found anyone else I can talk to like that, about absolutely nothing and somehow never run out of things to say.</p>
-        <p>The distance hasn't really changed much, if I'm honest. I still think of things I want to tell you the same way I did when you were here. I know Cincinnati misses you too — Calhoun especially, probably.</p>
-        <p>So today's just a reminder: you're missed more than you probably realize, and you're one of the people I'm most grateful to call a friend.</p>
-        <span class="sign hand">Happy birthday. Call me when you get a chance.</span>
-      </div>
-    </div>
-    <div class="day-locked"><div class="lock-card"><div class="lock-icon">🔒</div><p>This one opens on Sep 16.</p></div></div>
-  </div>
-</section>
-
-<!-- DAY 5 -->
-<section class="closing card-section" id="closing" data-day="4">
-  <div class="wrap">
-    <div class="ticket-card day-gate">
-      <div class="day-badge mono">SEP 17 &middot; LAST PAGE</div>
-      <h2>That's it. That's the whole thing.</h2>
-      <p class="sub">Made with a few memories, a lot of appreciation, and no help from you at all.</p>
-      <div class="boarding-pass">
-        <div class="bp-tag mono">BOARDING PASS</div>
-        <div class="bp-row" style="margin-top:12px">
-          <div><div class="bp-field">PASSENGER</div><div class="bp-value">Friend</div></div>
-          <div><div class="bp-field">DATE</div><div class="bp-value">Sep 17</div></div>
-        </div>
-        <div class="bp-row"><div><div class="bp-field">FROM</div><div class="bp-value">Everything you've already done</div></div></div>
-        <div class="bp-row"><div><div class="bp-field">TO</div><div class="bp-value">Wherever the CAT takes you</div></div></div>
-        <div class="bp-row">
-          <div><div class="bp-field">GATE</div><div class="bp-value">Confidence</div></div>
-          <div><div class="bp-field">SEAT</div><div class="bp-value">Already earned</div></div>
-        </div>
-        <p class="bp-note">However this next one goes, you've already proven you can land anywhere. Go get it.</p>
-        <div class="boarded-stamp mono" id="boardedStamp">BOARDED</div>
-      </div>
-      <button class="board-btn" id="boardBtn" type="button">Board</button>
-      <p class="sub" id="boardStatus" style="margin-top:12px"></p>
-      <div class="final-note" id="finalNote">
-        <p>You finished the whole thing. Five days, six stamps, one very long way of saying I'm glad you exist.</p>
-        <span class="closing-sign hand">Happy birthday. Always in your corner.</span>
-      </div>
-    </div>
-    <div class="day-locked"><div class="lock-card"><div class="lock-icon">🎂</div><p>The last page opens on your birthday — Sep 17.</p></div></div>
-  </div>
-</section>
+<footer>
+  Made in a Cincinnati winter.<br>
+  <a href="birthday.html" style="color:inherit">Your birthday page is still here</a>
+</footer>
 
 <script>
 (function(){
   "use strict";
-  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var KEY = 'one-ticket-pass-v1';
-  var save = { stamps: [], done: [], bestCandle: null };
+  var $ = function(id){ return document.getElementById(id); };
+  var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  try {
-    var raw = localStorage.getItem(KEY);
-    if (raw) {
-      var parsed = JSON.parse(raw);
-      if (parsed && typeof parsed === 'object') {
-        save.stamps = Array.isArray(parsed.stamps) ? parsed.stamps : [];
-        save.done = Array.isArray(parsed.done) ? parsed.done : [];
-        save.bestCandle = typeof parsed.bestCandle === 'number' ? parsed.bestCandle : null;
-      }
-    }
-  } catch (e) {}
-
-  function persist(){ try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} }
-
-  var STAMPS = [
-    { id:'wish',    icon:'🕯️', name:'Wish maker',     desc:'Got all five candles out at once.' },
-    { id:'breath',  icon:'💨', name:'One big breath',  desc:'Did it in under 12 seconds.' },
-    { id:'order',   icon:'🍩', name:'The usual',       desc:'Matched every pair.' },
-    { id:'tickets', icon:'🎫', name:'Stub collector',  desc:'Punched all seven tickets.' },
-    { id:'code',    icon:'🔓', name:'Codebreaker',     desc:'Cracked the letter open.' },
-    { id:'boarded', icon:'✈️', name:'Boarded',         desc:'Made it to the last page.' }
-  ];
-
-  /* ---------- HUD, toast, confetti ---------- */
-  var hudCount = document.getElementById('hudCount');
-  var hudFill = document.getElementById('hudFill');
-  var confettiLayer = document.getElementById('confettiLayer');
-  var toast = document.getElementById('toast');
-  var toastTitle = document.getElementById('toastTitle');
-  var toastBody = document.getElementById('toastBody');
-  var toastTimer;
-
-  function confetti(count){
-    if (reduceMotion || !confettiLayer) return;
-    var colors = ['#D9A441','#B5482A','#F3E7CE','#A9C0B7'];
-    for (var i = 0; i < count; i++){
-      var p = document.createElement('span');
-      p.className = 'confetti-piece';
-      p.style.left = (Math.random() * 100) + 'vw';
-      p.style.background = colors[i % colors.length];
-      p.style.setProperty('--x', (Math.random() * 180 - 90) + 'px');
-      p.style.setProperty('--r', (Math.random() * 540 - 270) + 'deg');
-      p.style.animationDelay = (Math.random() * 140) + 'ms';
-      p.addEventListener('animationend', function(){ this.remove(); });
-      confettiLayer.appendChild(p);
-    }
-  }
-
-  function showToast(title, body){
-    toastTitle.textContent = title;
-    toastBody.textContent = body;
-    toast.classList.add('show');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(function(){ toast.classList.remove('show'); }, 3600);
-  }
-
-  function renderHud(){
-    var n = save.stamps.length;
-    hudCount.textContent = n + ' / ' + STAMPS.length + ' stamps';
-    hudFill.style.width = Math.round((n / STAMPS.length) * 100) + '%';
-    renderStamps();
-    updateTiles();
-  }
-
-  function award(id, silent){
-    if (save.stamps.indexOf(id) !== -1) return false;
-    save.stamps.push(id);
-    persist();
-    renderHud();
-    if (!silent){
-      var s = STAMPS.filter(function(x){ return x.id === id; })[0];
-      showToast(s.icon + '  Stamp earned: ' + s.name, s.desc);
-      confetti(18);
-    }
-    return true;
-  }
-  function has(id){ return save.stamps.indexOf(id) !== -1; }
-  function markDone(day){ if (save.done.indexOf(day) === -1){ save.done.push(day); persist(); updateTiles(); } }
-  function isDone(day){ return save.done.indexOf(day) !== -1; }
-
-  /* ---------- passport ---------- */
-  var sheet = document.getElementById('passportSheet');
-  var stampGrid = document.getElementById('stampGrid');
-
-  function renderStamps(){
-    stampGrid.innerHTML = '';
-    STAMPS.forEach(function(s){
-      var d = document.createElement('div');
-      d.className = 'stamp' + (has(s.id) ? ' earned' : '');
-      d.innerHTML = '<div class="ico">' + s.icon + '</div><div class="nm">' + s.name + '</div><div class="ds">' +
-        (has(s.id) ? s.desc : 'Not earned yet') + '</div>';
-      stampGrid.appendChild(d);
+  /* clocks */
+  function tick(){
+    [['timeCin','America/New_York'],['timeChd','Asia/Kolkata']].forEach(function(c){
+      $(c[0]).textContent = new Intl.DateTimeFormat('en-US',{hour:'numeric',minute:'2-digit',timeZone:c[1]}).format(new Date());
     });
   }
-  document.getElementById('openPassport').addEventListener('click', function(){ sheet.classList.add('open'); });
-  document.getElementById('closePassport').addEventListener('click', function(){ sheet.classList.remove('open'); });
-  sheet.addEventListener('click', function(e){ if (e.target === sheet) sheet.classList.remove('open'); });
-  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') sheet.classList.remove('open'); });
-  document.getElementById('resetProgress').addEventListener('click', function(){
-    save = { stamps: [], done: [], bestCandle: null };
-    persist();
-    window.location.reload();
-  });
+  tick(); setInterval(tick, 10000);
 
-  /* ---------- day unlocking ---------- */
-  var now = new Date();
-  var year = Number(document.body.dataset.birthdayYear || now.getFullYear());
-  var monthIdx = Number(document.body.dataset.birthdayMonth || 9) - 1;
-  var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  var dayDates = [13,14,15,16,17].map(function(d){ return new Date(year, monthIdx, d); });
-  var previewAll = new URLSearchParams(window.location.search).get('preview') === 'all';
-  var afterWindow = today > dayDates[dayDates.length - 1];
-
-  var unlocked = dayDates.map(function(d){
-    if (previewAll || afterWindow) return true;
-    return today >= d;
-  });
-  var latest = unlocked.lastIndexOf(true);
-
-  document.querySelectorAll('section[data-day]').forEach(function(sec){
-    if (!unlocked[Number(sec.dataset.day)]) sec.classList.add('is-locked');
-  });
-
-  var tiles = Array.prototype.slice.call(document.querySelectorAll('.cal-tile'));
-  function updateTiles(){
-    tiles.forEach(function(tile){
-      var i = Number(tile.dataset.day);
-      tile.classList.toggle('cleared', isDone(i));
-      if (unlocked[i]){
-        var isToday = today.getTime() === dayDates[i].getTime();
-        tile.querySelector('.cal-status').textContent = isDone(i) ? 'done' : (isToday ? 'today' : 'play');
-      }
-    });
-  }
-  tiles.forEach(function(tile){
-    var i = Number(tile.dataset.day);
-    if (unlocked[i]){
-      tile.classList.add('unlocked');
-      if (today.getTime() === dayDates[i].getTime()) tile.classList.add('is-today');
-      tile.addEventListener('click', function(){
-        var t = document.querySelector(tile.dataset.target);
-        if (t) t.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' });
+  /* snow */
+  var cv = $('snow'), ctx = cv.getContext('2d'), flakes = [];
+  function size(){ cv.width = innerWidth; cv.height = innerHeight; }
+  size(); addEventListener('resize', size);
+  if (!still){
+    for (var i = 0; i < 80; i++) flakes.push({ x:Math.random(), y:Math.random(), r:Math.random()*2+0.8, s:Math.random()*0.0009+0.0004, p:Math.random()*6 });
+    (function fall(t){
+      ctx.clearRect(0,0,cv.width,cv.height);
+      ctx.fillStyle = 'rgba(255,255,255,.7)';
+      flakes.forEach(function(f){
+        f.y = (f.y + f.s) % 1;
+        ctx.beginPath();
+        ctx.arc(f.x*cv.width + Math.sin((t||0)/1400 + f.p)*14, f.y*cv.height, f.r, 0, 7);
+        ctx.fill();
       });
-    } else {
-      tile.classList.add('locked');
-      tile.disabled = true;
-    }
-  });
-
-  var jump = document.getElementById('jumpToToday');
-  if (latest === -1){
-    jump.disabled = true;
-    jump.textContent = 'The first game opens Sep 13';
-  } else {
-    jump.addEventListener('click', function(){
-      var firstUnplayed = -1;
-      for (var i = 0; i <= latest; i++){ if (!isDone(i)){ firstUnplayed = i; break; } }
-      var target = firstUnplayed === -1 ? latest : firstUnplayed;
-      tiles[target].click();
-    });
+      requestAnimationFrame(fall);
+    })();
   }
 
-  /* ---------- GAME 1: candle rush ---------- */
-  var candles = Array.prototype.slice.call(document.querySelectorAll('.candle-btn'));
-  var cakeHint = document.getElementById('cakeHint');
-  var wishReveal = document.getElementById('wishReveal');
-  var triesEl = document.getElementById('candleTries');
-  var bestEl = document.getElementById('candleBest');
-  var relightTimers = {};
-  var candleTries = 0;
-  var candleStart = null;
-  var candleWon = false;
-
-  if (save.bestCandle !== null) bestEl.textContent = save.bestCandle.toFixed(1) + 's';
-
-  function litCount(){
-    return candles.filter(function(c){ return !c.classList.contains('out'); }).length;
-  }
-  function relight(btn){
-    btn.classList.remove('out');
-    btn.classList.add('relit');
-    setTimeout(function(){ btn.classList.remove('relit'); }, 400);
-    updateCandleHint();
-  }
-  function updateCandleHint(){
-    if (candleWon) return;
-    var n = litCount();
-    if (n === 0){ cakeHint.textContent = 'Wish made.'; return; }
-    cakeHint.textContent = n === candles.length
-      ? 'All five are lit. Tap fast — they relight after a few seconds.'
-      : n + ' still lit';
-  }
-  function winCandles(){
-    candleWon = true;
-    Object.keys(relightTimers).forEach(function(k){ clearTimeout(relightTimers[k]); });
-    candles.forEach(function(c){ c.disabled = true; });
-    var secs = candleStart ? (Date.now() - candleStart) / 1000 : 99;
-    cakeHint.textContent = 'All out in ' + secs.toFixed(1) + ' seconds. Wish made.';
-    if (save.bestCandle === null || secs < save.bestCandle){
-      save.bestCandle = secs;
-      persist();
-      bestEl.textContent = secs.toFixed(1) + 's';
-    }
-    confetti(30);
-    setTimeout(function(){ wishReveal.classList.add('show'); }, 320);
-    award('wish');
-    if (secs < 12) setTimeout(function(){ award('breath'); }, 1200);
-    markDone(0);
-  }
-  candles.forEach(function(btn){
-    btn.addEventListener('click', function(){
-      if (candleWon || btn.classList.contains('out')) return;
-      if (candleStart === null){ candleStart = Date.now(); candleTries++; triesEl.textContent = candleTries; }
-      btn.classList.add('out');
-      updateCandleHint();
-      if (litCount() === 0){ winCandles(); return; }
-      var delay = 3200 + Math.random() * 1800;
-      relightTimers[btn.dataset.i] = setTimeout(function(){
-        if (!candleWon){
-          relight(btn);
-          if (litCount() === candles.length){ candleStart = null; }
-        }
-      }, delay);
-    });
-  });
-  if (isDone(0)){
-    candleWon = true;
-    candles.forEach(function(c){ c.classList.add('out'); c.disabled = true; });
-    cakeHint.textContent = 'Already done. Wish made.';
-    wishReveal.classList.add('show');
-  }
-
-  /* ---------- GAME 2: memory match ---------- */
-  var MENU = [
-    { icon:'🍩', title:'Glazed donut',    note:'Dunkin, always the glazed one. Non-negotiable.' },
-    { icon:'🍣', title:'Sushi',           note:'The place on McMillan Street. She\u2019d pick it every time.' },
-    { icon:'🍰', title:'Cheesecake',      note:'Or tiramisu, depending on her mood that day.' },
-    { icon:'🛒', title:'The usual stores',note:'Trader Joe\u2019s, Target, Kenwood \u2014 a full afternoon, every time.' },
-    { icon:'🍦', title:'Ice cream',       note:'Downtown, after a day of walking around Cincinnati.' },
-    { icon:'🎬', title:'Movie nights',    note:'Musafir Cafe \u2014 "musafir" means traveler, which tracks. Jab Tak Hai Jaan for when a good cry is on the agenda.' },
-    { icon:'🥤', title:'Her go-to drink', note:'Still don\u2019t remember what it\u2019s called. Ask me again and I\u2019ll get it wrong.' }
+  /* tree */
+  var MEMORIES = [
+    ['🚶‍♀️','Our walks','Going nowhere in particular, and somehow never running out of things to say.', 50,23],
+    ['🛍️','Shopping afternoons','Trader Joe\u2019s, Target, Kenwood. "Just one thing" took the whole afternoon.', 37,42],
+    ['🍦','Ice cream downtown','After all that walking, we had earned it.', 63,42],
+    ['🍩','The glazed donut','Dunkin, always glazed. Non-negotiable.', 30,60],
+    ['🌳','Bellevue Park','Once wasn\u2019t enough.', 70,60],
+    ['🎬','Movie nights','Musafir Cafe, and Jab Tak Hai Jaan for when a good cry was on the agenda.', 22,81],
+    ['🏠','Calhoun','It still feels like home. A little quieter without you.', 72,81]
   ];
-  var matchGrid = document.getElementById('matchGrid');
-  var foundList = document.getElementById('foundList');
-  var pairsEl = document.getElementById('matchPairs');
-  var movesEl = document.getElementById('matchMoves');
-  var firstPick = null, boardLock = false, moves = 0, pairsFound = 0;
-
-  var deck = [];
-  MENU.forEach(function(m, i){
-    deck.push({ pair:i, kind:'icon', label:m.icon });
-    deck.push({ pair:i, kind:'title', label:m.title });
+  var tree = $('tree'), lit = 0;
+  MEMORIES.forEach(function(m){
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'orn'; b.textContent = m[0];
+    b.style.left = m[3] + '%'; b.style.top = m[4] + '%';
+    b.setAttribute('aria-label', m[1]);
+    b.addEventListener('click', function(){
+      if (!b.classList.contains('lit')){ b.classList.add('lit'); lit++; }
+      var box = $('memory'), h = document.createElement('b'), p = document.createElement('p');
+      h.textContent = m[1]; p.textContent = m[2];
+      box.replaceChildren(h, p);
+      var all = lit === MEMORIES.length;
+      tree.classList.toggle('done', all);
+      $('count').textContent = all ? 'The star is on. That was a good year, because of days like these.' : lit + ' of ' + MEMORIES.length + ' lit';
+    });
+    tree.appendChild(b);
   });
-  for (var i = deck.length - 1; i > 0; i--){
-    var j = Math.floor(Math.random() * (i + 1));
-    var tmp = deck[i]; deck[i] = deck[j]; deck[j] = tmp;
-  }
 
-  function revealNote(idx){
-    var el = document.createElement('div');
-    el.className = 'found-item';
-    el.innerHTML = '<b>' + MENU[idx].icon + '  ' + MENU[idx].title + '</b> — ' + MENU[idx].note;
-    foundList.appendChild(el);
-  }
-
-  deck.forEach(function(card, idx){
-    var btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'flip-card';
-    btn.setAttribute('aria-label', 'Card ' + (idx + 1));
-    var inner = card.kind === 'icon'
-      ? '<span class="icon">' + card.label + '</span>'
-      : '<span class="title">' + card.label + '</span>';
-    btn.innerHTML = '<span class="flip-inner"><span class="flip-face flip-front">' + (idx + 1) +
-      '</span><span class="flip-face flip-back">' + inner + '</span></span>';
-    btn.dataset.pair = card.pair;
-    matchGrid.appendChild(btn);
-
-    btn.addEventListener('click', function(){
-      if (boardLock || btn.classList.contains('matched') || btn.classList.contains('flipped')) return;
-      btn.classList.add('flipped');
-      if (!firstPick){ firstPick = btn; return; }
-      moves++; movesEl.textContent = moves;
-      if (firstPick.dataset.pair === btn.dataset.pair){
-        firstPick.classList.add('matched');
-        btn.classList.add('matched');
-        revealNote(Number(btn.dataset.pair));
-        firstPick = null;
-        pairsFound++;
-        pairsEl.textContent = pairsFound + ' / 7';
-        if (pairsFound === MENU.length){
-          confetti(26);
-          award('order');
-          markDone(1);
-        }
-      } else {
-        boardLock = true;
-        var a = firstPick; firstPick = null;
-        setTimeout(function(){
-          a.classList.remove('flipped');
-          btn.classList.remove('flipped');
-          boardLock = false;
-        }, 750);
-      }
+  /* exam plan, remembered on her phone */
+  var boxes = [].slice.call(document.querySelectorAll('#plan input'));
+  var saved = [];
+  try { saved = JSON.parse(localStorage.getItem('xmas-plan-2026')) || []; } catch (e) {}
+  boxes.forEach(function(box, i){
+    box.checked = !!saved[i];
+    box.addEventListener('change', function(){
+      try { localStorage.setItem('xmas-plan-2026', JSON.stringify(boxes.map(function(x){ return x.checked; }))); } catch (e) {}
     });
   });
-  if (isDone(1)){
-    Array.prototype.forEach.call(matchGrid.children, function(c){ c.classList.add('matched'); });
-    MENU.forEach(function(_, idx){ revealNote(idx); });
-    pairsFound = MENU.length;
-    pairsEl.textContent = '7 / 7';
-    movesEl.textContent = 'done';
+
+  /* breathing */
+  var circle = $('circle'), breathing = false, timer;
+  var STEPS = [['Breathe in',4,1.1],['Hold',4,1.1],['Breathe out',6,0.7]];
+  function step(n){
+    var s = STEPS[n % 3];
+    $('breathText').textContent = s[0];
+    circle.style.transition = 'transform ' + s[1] + 's ease-in-out';
+    circle.style.transform = 'scale(' + s[2] + ')';
+    timer = setTimeout(function(){ step(n+1); }, s[1]*1000);
   }
-
-  /* ---------- GAME 3: punch the tickets ---------- */
-  var TICKETS = [
-    { from:'our kitchen',   to:'wherever the recipe took us', cap:'cooking something up, again' },
-    { from:'nowhere',       to:'nowhere in particular',       cap:'our usual walk' },
-    { from:'home',          to:'downtown Cincinnati',         cap:'the day trip downtown' },
-    { from:'fountain square', to:'one cone each',             cap:'ice cream after all that walking' },
-    { from:'platform A',    to:'platform B (does it matter?)',cap:'the train ride' },
-    { from:'Bellevue Park', to:'Bellevue Park, again',        cap:'once wasn\u2019t enough' },
-    { from:'Calhoun',       to:'wherever you are now',        cap:'still feels like home' }
-  ];
-  var strip = document.getElementById('ticketStrip');
-  var ticketCount = document.getElementById('ticketCount');
-  var ticketReveal = document.getElementById('ticketReveal');
-  var punched = 0;
-
-  TICKETS.forEach(function(t, i){
-    var no = 'NO. 00' + (i + 1);
-    var d = document.createElement('div');
-    d.className = 'memory-ticket';
-    d.innerHTML =
-      '<div class="t-no mono">' + no + '</div>' +
-      '<div class="t-route"><b class="mono">FROM</b> ' + t.from + ' &nbsp; <b class="mono">TO</b> ' + t.to + '</div>' +
-      '<div class="t-cap hand">' + t.cap + '</div>' +
-      '<div class="punch-mark mono">USED</div>' +
-      '<button class="punch-btn" type="button" aria-label="Punch ticket ' + (i + 1) + '"><span class="big">🎫</span><span>punch</span></button>';
-    strip.appendChild(d);
-    d.querySelector('.punch-btn').addEventListener('click', function(){
-      d.classList.add('punched');
-      punched++;
-      ticketCount.textContent = punched + ' / 7';
-      if (punched === TICKETS.length){
-        confetti(24);
-        ticketReveal.classList.add('show');
-        award('tickets');
-        markDone(2);
-      }
-    });
-  });
-  if (isDone(2)){
-    Array.prototype.forEach.call(strip.children, function(c){ c.classList.add('punched'); });
-    punched = TICKETS.length;
-    ticketCount.textContent = '7 / 7';
-    ticketReveal.classList.add('show');
-  }
-
-  /* ---------- GAME 4: the lock ---------- */
-  var QUIZ = [
-    { q:'Which donut is non-negotiable?',        opts:['Boston creme','Glazed','Jelly'],        answer:1, digit:'9' },
-    { q:'Which park was worth doing twice?',     opts:['Bellevue','Eden','Ault'],               answer:0, digit:'1' },
-    { q:'Which street still feels like home?',   opts:['Vine','McMillan','Calhoun'],            answer:2, digit:'7' }
-  ];
-  var quizEl = document.getElementById('quiz');
-  var slots = Array.prototype.slice.call(document.querySelectorAll('.combo-slot'));
-  var envelope = document.getElementById('envelope');
-  var envelopeHint = document.getElementById('envelopeHint');
-  var letterNote = document.getElementById('letterNote');
-  var solved = 0;
-
-  function unlockEnvelope(){
-    envelope.disabled = false;
-    envelopeHint.textContent = '917 — the seal is open, tap the envelope';
-  }
-
-  QUIZ.forEach(function(item, qi){
-    var box = document.createElement('div');
-    box.className = 'q';
-    box.innerHTML = '<p>' + item.q + '</p><div class="q-opts"></div><p class="q-note hand"></p>';
-    var optWrap = box.querySelector('.q-opts');
-    var note = box.querySelector('.q-note');
-    item.opts.forEach(function(text, oi){
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'q-opt';
-      b.textContent = text;
-      optWrap.appendChild(b);
-      b.addEventListener('click', function(){
-        if (b.disabled) return;
-        if (oi === item.answer){
-          b.classList.add('right');
-          Array.prototype.forEach.call(optWrap.children, function(c){ c.disabled = true; });
-          note.textContent = 'Correct — digit ' + item.digit + ' is yours.';
-          slots[qi].textContent = item.digit;
-          slots[qi].classList.add('set');
-          solved++;
-          if (solved === QUIZ.length){
-            unlockEnvelope();
-            award('code');
-            markDone(3);
-          }
-        } else {
-          b.classList.add('wrong');
-          b.disabled = true;
-          note.textContent = 'Not that one. Think harder.';
-        }
-      });
-    });
-    quizEl.appendChild(box);
+  $('breatheBtn').addEventListener('click', function(){
+    breathing = !breathing;
+    this.textContent = breathing ? 'Stop' : 'Start';
+    if (breathing){ step(0); }
+    else { clearTimeout(timer); circle.style.transform = 'scale(.7)'; $('breathText').textContent = 'In 4, hold 4, out 6'; }
   });
 
-  envelope.addEventListener('click', function(){
-    if (envelope.disabled) return;
-    var open = envelope.classList.toggle('open');
-    envelope.setAttribute('aria-expanded', String(open));
-    letterNote.classList.toggle('show', open);
-    if (open){ confetti(16); }
-  });
-
-  if (isDone(3)){
-    Array.prototype.forEach.call(quizEl.children, function(box, qi){
-      var opts = box.querySelectorAll('.q-opt');
-      opts[QUIZ[qi].answer].classList.add('right');
-      Array.prototype.forEach.call(opts, function(c){ c.disabled = true; });
-      box.querySelector('.q-note').textContent = 'Already solved.';
-      slots[qi].textContent = QUIZ[qi].digit;
-    });
-    solved = QUIZ.length;
-    unlockEnvelope();
+  /* present: opens at midnight, 26 December, India time. ?preview=all opens it early. */
+  var OPENS = Date.parse('2026-12-26T00:00:00+05:30');
+  var preview = /[?&]preview=all/.test(location.search);
+  var gift = $('gift'), hint = $('giftHint');
+  function waitText(){
+    var mins = Math.ceil((OPENS - Date.now()) / 60000);
+    var d = Math.floor(mins/1440), h = Math.floor(mins%1440/60), m = mins%60;
+    return 'Not yet. Opens in ' + (d ? d + 'd ' : '') + h + 'h ' + m + 'm';
   }
-
-  /* ---------- DAY 5: board ---------- */
-  var boardBtn = document.getElementById('boardBtn');
-  var boardStatus = document.getElementById('boardStatus');
-  var boardedStamp = document.getElementById('boardedStamp');
-  var finalNote = document.getElementById('finalNote');
-
-  function boardStatusText(){
-    var missing = STAMPS.filter(function(s){ return s.id !== 'boarded' && !has(s.id); });
-    if (missing.length === 0) return 'Passport complete. You can board.';
-    return missing.length + ' stamp' + (missing.length === 1 ? '' : 's') + ' still missing — go back and finish the earlier days first.';
-  }
-  boardStatus.textContent = boardStatusText();
-
-  boardBtn.addEventListener('click', function(){
-    var missing = STAMPS.filter(function(s){ return s.id !== 'boarded' && !has(s.id); });
-    if (missing.length){
-      boardStatus.textContent = 'Missing: ' + missing.map(function(m){ return m.name; }).join(', ') + '.';
+  function ready(){ return preview || Date.now() >= OPENS; }
+  hint.textContent = ready() ? 'It\u2019s time. Tap it.' : 'No peeking.';
+  gift.addEventListener('click', function(){
+    if (!ready()){
+      hint.textContent = waitText();
+      gift.classList.remove('shake'); void gift.offsetWidth; gift.classList.add('shake');
       return;
     }
-    boardedStamp.classList.add('show');
-    finalNote.classList.add('show');
-    boardBtn.disabled = true;
-    boardBtn.textContent = 'Boarded';
-    boardStatus.textContent = 'Have the best one yet.';
-    confetti(60);
-    setTimeout(function(){ confetti(40); }, 500);
-    award('boarded');
-    markDone(4);
+    gift.classList.add('open');
+    hint.textContent = 'For your exam day';
+    $('inside').classList.add('show');
   });
 
-  if (isDone(4)){
-    boardedStamp.classList.add('show');
-    finalNote.classList.add('show');
-    boardBtn.disabled = true;
-    boardBtn.textContent = 'Boarded';
-    boardStatus.textContent = 'Have the best one yet.';
+  /* music box: "We Wish You a Merry Christmas" (traditional), synthesised here */
+  var N = {D4:293.66,E4:329.63,Fs4:369.99,G4:392,A4:440,B4:493.88,C5:523.25,D5:587.33,E5:659.25};
+  var TUNE = ('D4:1 G4:1 G4:.5 A4:.5 G4:.5 Fs4:.5 E4:1 E4:1 E4:1 A4:1 A4:.5 B4:.5 A4:.5 G4:.5 Fs4:1 D4:1 D4:1 ' +
+              'B4:1 B4:.5 C5:.5 B4:.5 A4:.5 G4:1 E4:1 D4:.5 D4:.5 E4:1 A4:1 Fs4:1 G4:2').split(' ');
+  var audio, loop, playing = false, BEAT = 0.42;
+  function playTune(){
+    var t = audio.currentTime + 0.05;
+    TUNE.forEach(function(x){
+      var p = x.split(':'), len = Number(p[1]) * BEAT;
+      var o = audio.createOscillator(), g = audio.createGain();
+      o.type = 'triangle'; o.frequency.value = N[p[0]] * 2;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.09, t + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + len * 1.4);
+      o.connect(g); g.connect(audio.destination);
+      o.start(t); o.stop(t + len * 1.5);
+      t += len;
+    });
+    loop = setTimeout(playTune, (t - audio.currentTime + 1.5) * 1000);
   }
-
-  renderHud();
+  $('music').addEventListener('click', function(){
+    var Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    playing = !playing;
+    this.setAttribute('aria-pressed', String(playing));
+    this.textContent = playing ? '❚❚ stop music' : '♪ play music';
+    if (playing){ audio = new Ctx(); playTune(); }
+    else { clearTimeout(loop); audio.close(); }
+  });
 })();
 </script>
 </body>
