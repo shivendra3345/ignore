@@ -64,13 +64,6 @@
   .walking .leg{ animation:stride .6s ease-in-out infinite alternate; }
   .walking .leg.b{ animation-direction:alternate-reverse; }
   @keyframes stride{ from{ transform:rotate(22deg);} to{ transform:rotate(-22deg);} }
-  .caption{
-    position:absolute; left:20px; right:20px; bottom:calc(14px + 58px + env(safe-area-inset-bottom)); max-width:420px; margin:0 auto;
-    background:var(--paper); color:var(--ink); border-radius:20px; padding:14px 20px; min-height:100px;
-    display:flex; flex-direction:column; justify-content:center; box-shadow:0 14px 34px rgba(0,0,0,.3);
-  }
-  .caption b{ font-family:'Fraunces',serif; font-weight:600; font-size:18px; }
-  .caption span{ font-size:14.5px; line-height:1.5; }
 
   /* letter */
   .letter{
@@ -155,7 +148,6 @@
         <path d="M24 47h20M66 51h20" stroke="#e3b04b" stroke-width="8" stroke-linecap="round"/>
       </svg>
     </div>
-    <div class="caption" aria-live="polite"><b id="capTitle"></b><span id="capText"></span></div>
   </div>
 </section>
 
@@ -277,19 +269,19 @@
     '<rect x="70" y="138" width="100" height="44" rx="8" fill="#fbf3e1"/><circle cx="90" cy="188" r="12" fill="#22302b"/><circle cx="150" cy="188" r="12" fill="#22302b"/>' +
     '<text x="120" y="166" text-anchor="middle" font-size="15" font-weight="600" fill="#22302b">ice cream</text></svg>';
   var STOPS = [
-    ['Calhoun','Where the walk starts. It still feels like home, only quieter without you.', house('#8c4a3a','#3a2a33','Calhoun')],
-    ['The glazed donut','Dunkin, always glazed. Non-negotiable.', house('#d9772f','#a8456b','Dunkin')],
-    ['Shopping afternoons','Trader Joe\u2019s, Target, Kenwood. \u201cJust one thing\u201d took the whole afternoon.', house('#a63d32','#5b2a2a','Kenwood')],
-    ['Bellevue Park','Once wasn\u2019t enough.', PARK],
-    ['Ice cream downtown','After all that walking, we had earned it.', CART],
-    ['Movie nights','Musafir Cafe, and Jab Tak Hai Jaan when a good cry was on the agenda.', house('#2f4a73','#e3b04b','Movie night')],
-    ['And then, Chandigarh','Different streets for now. I\u2019m saving your side of the pavement.', house('#2a7358','#b5482a','Chandigarh')]
+    house('#8c4a3a','#3a2a33','Calhoun'),
+    house('#d9772f','#a8456b','Dunkin'),
+    house('#a63d32','#5b2a2a','Kenwood'),
+    PARK,
+    CART,
+    house('#2f4a73','#e3b04b','Movie night'),
+    house('#2a7358','#b5482a','Chandigarh')
   ];
-  var walk = $('walk'), world = $('world'), pair = $('pair'), GAP = 360, current = -1, idle, queued = false;
+  var walk = $('walk'), world = $('world'), pair = $('pair'), GAP = 360, idle, queued = false;
   STOPS.forEach(function(st, i){
     var d = document.createElement('div');
     d.className = 'place'; d.style.left = (i * GAP) + 'px'; d.setAttribute('aria-hidden', 'true');
-    d.innerHTML = st[2];
+    d.innerHTML = st;
     world.appendChild(d);
   });
   function place(){
@@ -297,12 +289,6 @@
     var room = walk.offsetHeight - $('stage').offsetHeight;
     var at = Math.min(1, Math.max(0, -walk.getBoundingClientRect().top / room)) * (STOPS.length - 1);
     world.style.transform = 'translateX(' + (document.documentElement.clientWidth / 2 - at * GAP) + 'px)';
-    var i = Math.round(at);
-    if (i !== current){
-      current = i;
-      $('capTitle').textContent = STOPS[i][0];
-      $('capText').textContent = STOPS[i][1];
-    }
   }
   addEventListener('scroll', function(){
     pair.classList.add('walking');
